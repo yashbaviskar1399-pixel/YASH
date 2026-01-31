@@ -1,0 +1,4288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Stadium MEP – Advanced BMS Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  * {margin:0;padding:0;box-sizing:border-box;}
+  body {
+    font-family:'Inter','Segoe UI',Arial,sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color:#222;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    min-height: 100vh;
+    position: relative;
+  }
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: 
+      radial-gradient(circle at 20% 50%, rgba(120, 119, 198, 0.3), transparent 50%),
+      radial-gradient(circle at 80% 80%, rgba(138, 43, 226, 0.3), transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+  body.night-mode {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    color: #e0e0e0;
+  }
+  body.night-mode::before {
+    background: 
+      radial-gradient(circle at 20% 50%, rgba(0, 173, 181, 0.15), transparent 50%),
+      radial-gradient(circle at 80% 80%, rgba(238, 130, 238, 0.15), transparent 50%);
+  }
+  .container {
+    max-width:1600px;
+    margin:30px auto;
+    padding:30px;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(20px);
+    border-radius:20px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.15), 0 0 0 1px rgba(255,255,255,0.5);
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    z-index: 1;
+    border: 1px solid rgba(255,255,255,0.3);
+  }
+  body.night-mode .container {
+    background: rgba(30, 30, 46, 0.95);
+    backdrop-filter: blur(20px);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  h1 {
+    text-align:center;
+    margin-bottom:25px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    font-size:2.2rem;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    text-shadow: 0 2px 10px rgba(102, 126, 234, 0.3);
+  }
+  body.night-mode h1 {
+    background: linear-gradient(135deg, #4dabf7 0%, #a78bfa 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .image-box {
+    position:relative;
+    display:inline-block;
+    width:100%;
+    overflow:visible;
+  }
+  .stadium-img {
+    width:100%;
+    height:auto;
+    display:block;
+    border:none;
+    border-radius:16px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+    transition: all 0.4s ease;
+  }
+  .stadium-img:hover {
+    box-shadow: 0 15px 50px rgba(0,0,0,0.25);
+    transform: scale(1.01);
+  }
+  body.night-mode .stadium-img {
+    box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+  }
+  .equip-btn {
+    position:absolute;
+    background:transparent;
+    border:2px solid transparent;
+    cursor:pointer;
+    transition:all .3s cubic-bezier(0.4, 0, 0.2, 1);
+    border-radius:8px;
+    z-index:10;
+  }
+  .equip-btn:hover {
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.25), rgba(118, 75, 162, 0.25));
+    border:2px solid rgba(102, 126, 234, 0.8);
+    box-shadow:0 8px 25px rgba(102, 126, 234, 0.4), 0 0 20px rgba(102, 126, 234, 0.3);
+    transform: scale(1.05);
+    animation: pulse 1.5s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { box-shadow:0 8px 25px rgba(102, 126, 234, 0.4), 0 0 20px rgba(102, 126, 234, 0.3); }
+    50% { box-shadow:0 8px 25px rgba(102, 126, 234, 0.6), 0 0 30px rgba(102, 126, 234, 0.5); }
+  }
+  body.night-mode .equip-btn:hover {
+    background: linear-gradient(135deg, rgba(77, 171, 247, 0.25), rgba(167, 139, 250, 0.25));
+    border:2px solid rgba(77, 171, 247, 0.8);
+    box-shadow:0 8px 25px rgba(77, 171, 247, 0.4), 0 0 20px rgba(77, 171, 247, 0.3);
+  }
+  #panel {
+    position:fixed;
+    left:20px;
+    top:50%;
+    transform:translateY(-50%);
+    width:440px;
+    max-width:calc(100vw - 40px);
+    max-height:90vh;
+    overflow-y:auto;
+    background: rgba(255, 255, 255, 0.98);
+    backdrop-filter: blur(20px);
+    color:#222;
+    padding:25px;
+    border-radius:20px;
+    box-shadow:0 20px 60px rgba(0,0,0,.25), 0 0 0 1px rgba(255,255,255,0.5);
+    z-index:1000;
+    font-size:13px;
+    line-height:1.6;
+    border:1px solid rgba(255,255,255,0.3);
+    display:none;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  body.night-mode #panel {
+    background: rgba(30, 30, 46, 0.98);
+    backdrop-filter: blur(20px);
+    color: #e0e0e0;
+    border-color: rgba(255,255,255,0.1);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.1);
+  }
+  #panel.open {
+    display:block;
+    animation: slideInLeft 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  @keyframes slideInLeft {
+    from {
+      opacity: 0;
+      transform: translateY(-50%) translateX(-30px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(-50%) translateX(0);
+    }
+  }
+  #panel::-webkit-scrollbar {
+    width: 8px;
+  }
+  #panel::-webkit-scrollbar-track {
+    background: rgba(0,0,0,0.1);
+    border-radius: 10px;
+  }
+  #panel::-webkit-scrollbar-thumb {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    border-radius: 10px;
+  }
+  body.night-mode #panel::-webkit-scrollbar-thumb {
+    background: linear-gradient(135deg, #4dabf7, #a78bfa);
+  }
+  .closeBtn {
+    position:absolute;
+    top:12px;
+    right:12px;
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+    color:#fff;
+    border:none;
+    width:32px;
+    height:32px;
+    border-radius:50%;
+    font-size:14px;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
+  }
+  .closeBtn:hover {
+    transform: rotate(90deg) scale(1.1);
+    box-shadow: 0 6px 20px rgba(239, 68, 68, 0.6);
+  }
+  .closeBtn:active {
+    transform: rotate(90deg) scale(0.95);
+  }
+  .title {
+    font-size:1.5rem;
+    margin-bottom:20px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    font-weight:800;
+    display:flex;
+    align-items:center;
+    padding-bottom:12px;
+    border-bottom:2px solid rgba(102, 126, 234, 0.2);
+  }
+  body.night-mode .title {
+    background: linear-gradient(135deg, #4dabf7 0%, #a78bfa 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    border-bottom-color: rgba(77, 171, 247, 0.2);
+  }
+  .title i {
+    margin-right:12px;
+    font-size:1.4rem;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  body.night-mode .title i {
+    background: linear-gradient(135deg, #4dabf7 0%, #a78bfa 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .section {
+    margin-bottom:16px;
+    border:none;
+    border-radius:12px;
+    overflow:hidden;
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.05), rgba(118, 75, 162, 0.05));
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  }
+  .section:hover {
+    box-shadow: 0 4px 16px rgba(102, 126, 234, 0.15);
+    transform: translateY(-2px);
+  }
+  body.night-mode .section {
+    background: linear-gradient(135deg, rgba(77, 171, 247, 0.08), rgba(167, 139, 250, 0.08));
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  }
+  body.night-mode .section:hover {
+    box-shadow: 0 4px 16px rgba(77, 171, 247, 0.2);
+  }
+  .section-header {
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+    padding:14px 16px;
+    cursor:pointer;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    font-weight:700;
+    color:#667eea;
+    transition:all .3s cubic-bezier(0.4, 0, 0.2, 1);
+    font-size:1rem;
+  }
+  body.night-mode .section-header {
+    background: linear-gradient(135deg, rgba(77, 171, 247, 0.12), rgba(167, 139, 250, 0.12));
+    color: #4dabf7;
+  }
+  .section-header:hover {
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.15), rgba(118, 75, 162, 0.15));
+    padding-left: 20px;
+  }
+  body.night-mode .section-header:hover {
+    background: linear-gradient(135deg, rgba(77, 171, 247, 0.18), rgba(167, 139, 250, 0.18));
+  }
+  .section-header i {
+    transition:transform .3s cubic-bezier(0.4, 0, 0.2, 1);
+    color:#667eea;
+  }
+  body.night-mode .section-header i {color: #4dabf7;}
+  .section-header.open i {transform:rotate(90deg);}
+  .section-content {
+    max-height:0;
+    overflow:hidden;
+    transition:max-height .35s ease;
+    padding:0 10px;
+  }
+  .section.open .section-content {max-height:5000px;padding:10px;}
+  .sub-section {
+    margin:7px 0;
+    border:1px solid #e2e8f0;
+    border-radius:6px;
+    overflow:hidden;
+    background:#fff;
+    transition: all 0.3s ease;
+  }
+  body.night-mode .sub-section {
+    border-color: #444;
+    background: #2d2d2d;
+  }
+  .sub-header {
+    background:#f5f8fc;
+    padding:8px 11px;
+    cursor:pointer;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    font-weight:600;
+    color:#004a8f;
+    font-size:0.9rem;
+    transition: all 0.3s ease;
+  }
+  body.night-mode .sub-header {
+    background: #3a3a3a;
+    color: #4dabf7;
+  }
+  .sub-header i {transition:transform .25s;color:#004a8f;}
+  body.night-mode .sub-header i {color: #4dabf7;}
+  .sub-header.open i {transform:rotate(90deg);}
+  .sub-content {
+    max-height:0;
+    overflow:hidden;
+    transition:max-height .3s ease;
+    padding:0 9px;
+  }
+  .sub-section.open .sub-content {max-height:1000px;padding:9px;}
+  table {width:100%;border-collapse:collapse;font-size:0.88rem;margin-top:3px;}
+  th, td {padding:5px 7px;text-align:center;border:1px solid #e2e8f0;}
+  body.night-mode th, body.night-mode td {border-color: #444;}
+  th {background:#eef2f7;color:#004a8f;font-weight:600;font-size:0.82rem;}
+  body.night-mode th {background: #3a3a3a; color: #4dabf7;}
+  td {background:#ffffff;}
+  body.night-mode td {background: #2d2d2d;}
+  td:first-child {text-align:left;font-weight:600;color:#004a8f;padding-left:10px;}
+  body.night-mode td:first-child {color: #4dabf7;}
+  .status-on {color:#06d6a0;}
+  .status-off {color:#e63946;}
+  .status-warn {color:#f4a261;}
+  .value {
+    font-family:monospace;
+    background:#eef2f7;
+    padding:2px 5px;
+    border-radius:3px;
+    font-size:0.82rem;
+    display:inline-block;
+    min-width:48px;
+    transition: all 0.3s ease;
+  }
+  body.night-mode .value {
+    background: #3a3a3a;
+    color: #e0e0e0;
+  }
+  .heat-timer-group {margin-bottom:10px;}
+
+  /* Quick Stats Bar */
+  .quick-stats-bar {
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.95), rgba(118, 75, 162, 0.95));
+    backdrop-filter: blur(10px);
+    padding: 15px 30px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+  
+  body.night-mode .quick-stats-bar {
+    background: linear-gradient(135deg, rgba(77, 171, 247, 0.95), rgba(167, 139, 250, 0.95));
+  }
+  
+  .quick-stat-item {
+    text-align: center;
+    color: white;
+  }
+  
+  .quick-stat-value {
+    font-size: 1.8rem;
+    font-weight: 800;
+    display: block;
+  }
+  
+  .quick-stat-label {
+    font-size: 0.85rem;
+    opacity: 0.9;
+    margin-top: 3px;
+  }
+  
+  /* Search Bar */
+  .search-container {
+    max-width: 600px;
+    margin: 0 auto 20px;
+    position: relative;
+  }
+  
+  .search-input {
+    width: 100%;
+    padding: 12px 45px 12px 15px;
+    border: 2px solid rgba(102, 126, 234, 0.3);
+    border-radius: 12px;
+    font-size: 15px;
+    transition: all 0.3s;
+    background: white;
+  }
+  
+  body.night-mode .search-input {
+    background: #2d2d2d;
+    color: #e0e0e0;
+    border-color: rgba(77, 171, 247, 0.3);
+  }
+  
+  .search-input:focus {
+    outline: none;
+    border-color: rgba(102, 126, 234, 0.6);
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+  }
+  
+  .search-clear {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    font-size: 20px;
+    color: #999;
+    padding: 5px 10px;
+  }
+  
+  .search-results {
+    margin-top: 10px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    padding: 10px;
+    display: none;
+    position: absolute;
+    width: 100%;
+    z-index: 100;
+  }
+  
+  body.night-mode .search-results {
+    background: #2d2d2d;
+  }
+  
+  .search-result-item {
+    padding: 12px;
+    border-radius: 8px;
+    margin: 5px 0;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: rgba(102, 126, 234, 0.05);
+  }
+  
+  .search-result-item:hover {
+    background: rgba(102, 126, 234, 0.15);
+  }
+  
+  /* Filter Buttons */
+  .filter-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  
+  .filter-btn {
+    padding: 8px 16px;
+    background: rgba(255,255,255,0.9);
+    border: 2px solid rgba(102, 126, 234, 0.3);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #667eea;
+  }
+  
+  .filter-btn:hover {
+    background: rgba(102, 126, 234, 0.1);
+    border-color: #667eea;
+    transform: translateY(-2px);
+  }
+  
+  .filter-btn.active {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    border-color: #667eea;
+  }
+  
+  body.night-mode .filter-btn {
+    background: rgba(30, 30, 46, 0.9);
+    color: #4dabf7;
+    border-color: rgba(77, 171, 247, 0.3);
+  }
+  
+  body.night-mode .filter-btn.active {
+    background: linear-gradient(135deg, #4dabf7, #a78bfa);
+  }
+  
+  /* Day/Night Mode Toggle */
+  .mode-toggle {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 25px;
+    gap: 15px;
+  }
+  
+  .mode-btn {
+    padding: 12px 24px;
+    border: none;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+    transition: all .3s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .mode-btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+    transition: left 0.5s;
+  }
+  
+  .mode-btn:hover::before {
+    left: 100%;
+  }
+  
+  .day-mode-btn {
+    background: linear-gradient(135deg, #fbbf24, #f59e0b);
+    color: #fff;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+  }
+  
+  .night-mode-btn {
+    background: linear-gradient(135deg, #1e293b, #0f172a);
+    color: white;
+  }
+  
+  .mode-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+  }
+  
+  .mode-btn:active {
+    transform: translateY(-1px);
+  }
+  
+  .day-mode-btn:hover {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+  }
+  
+  .night-mode-btn:hover {
+    background: linear-gradient(135deg, #334155, #1e293b);
+  }
+
+  /* AI Chat Popup */
+  #aiChatPopup {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    width: 450px;
+    height: 650px;
+    background: rgba(255, 255, 255, 0.98);
+    backdrop-filter: blur(20px);
+    border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.25), 0 0 0 1px rgba(255,255,255,0.5);
+    z-index: 9999;
+    display: none;
+    flex-direction: column;
+    border: 1px solid rgba(255,255,255,0.3);
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  body.night-mode #aiChatPopup {
+    background: rgba(30, 30, 46, 0.98);
+    border-color: rgba(255,255,255,0.1);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.1);
+  }
+  #aiChatPopup.open {
+    display: flex;
+    animation: slideInUp 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  @keyframes slideInUp {
+    from {
+      opacity: 0;
+      transform: translateY(30px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  .ai-header {
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: white;
+    padding: 18px 20px;
+    border-radius: 20px 20px 0 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+  }
+  .ai-chat-container {
+    flex: 1;
+    overflow-y: auto;
+    padding: 15px;
+    font-size: 13px;
+    line-height: 1.6;
+    transition: all 0.3s ease;
+  }
+  body.night-mode .ai-chat-container {
+    background: #2d2d2d;
+  }
+  .ai-chat-container::-webkit-scrollbar {
+    width: 8px;
+  }
+  .ai-chat-container::-webkit-scrollbar-track {
+    background: rgba(0,0,0,0.1);
+    border-radius: 10px;
+  }
+  .ai-chat-container::-webkit-scrollbar-thumb {
+    background: linear-gradient(135deg, #10b981, #059669);
+    border-radius: 10px;
+  }
+  .ai-input-container {
+    padding: 15px;
+    border-top: 1px solid #eee;
+    transition: all 0.3s ease;
+  }
+  body.night-mode .ai-input-container {
+    border-top-color: #444;
+    background: #2d2d2d;
+  }
+  .ai-message {
+    margin-bottom: 15px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    max-width: 90%;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    animation: messageSlideIn 0.3s ease;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  @keyframes messageSlideIn {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  .ai-user {
+    background: linear-gradient(135deg, #e0f2fe, #bae6fd);
+    margin-left: auto;
+    text-align: right;
+    border-bottom-right-radius: 4px;
+  }
+  body.night-mode .ai-user {
+    background: linear-gradient(135deg, #1e3a5f, #1a3c5a);
+    color: #e0e0e0;
+  }
+  .ai-bot {
+    background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+    border-bottom-left-radius: 4px;
+  }
+  body.night-mode .ai-bot {
+    background: linear-gradient(135deg, #3a3a3a, #2d2d2d);
+    color: #e0e0e0;
+  }
+  .ai-typing {
+    font-style: italic;
+    color: #666;
+  }
+  body.night-mode .ai-typing {
+    color: #aaa;
+  }
+
+  /* Health Score */
+  .health-score {
+    display: inline-flex;
+    align-items: center;
+    gap: 15px;
+    padding: 15px;
+    background: rgba(6, 214, 160, 0.1);
+    border-radius: 12px;
+    font-weight: 600;
+    margin: 15px 0;
+    width: 100%;
+    justify-content: center;
+  }
+  .health-circle {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    font-weight: 800;
+    background: conic-gradient(#06d6a0 0% var(--health), #e5e7eb var(--health) 100%);
+  }
+  .health-circle-inner {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  body.night-mode .health-circle-inner {
+    background: #2d2d2d;
+  }
+
+  /* Favorites */
+  .favorite-btn {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    background: rgba(255,255,255,0.9);
+    border: none;
+    border-radius: 50%;
+    width: 30px;
+    height: 30px;
+    cursor: pointer;
+    font-size: 16px;
+    display: none;
+    z-index: 15;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  }
+  
+  .equip-btn:hover .favorite-btn {
+    display: block;
+  }
+  
+  .favorite-btn.favorited {
+    display: block;
+    color: #f59e0b;
+  }
+
+  /* Video Transition */
+  #transitionVideo {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 100;
+    display: none;
+    border-radius: 16px;
+  }
+
+  #transitionVideo.show {
+    display: block;
+  }
+
+  /* Additional UI Elements */
+  .alarm-badge {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: #ef4444;
+    color: white;
+    padding: 12px 20px;
+    border-radius: 12px;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(239, 68, 68, 0.4);
+    z-index: 1500;
+    font-weight: 600;
+    animation: pulse 2s infinite;
+  }
+  
+  .alarm-badge:hover {
+    transform: scale(1.05);
+  }
+  
+  #alarmPanel {
+    position: fixed;
+    top: 70px;
+    right: 20px;
+    width: 350px;
+    max-height: 500px;
+    background: rgba(255,255,255,0.98);
+    backdrop-filter: blur(20px);
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+    z-index: 1500;
+    display: none;
+    overflow-y: auto;
+  }
+  
+  body.night-mode #alarmPanel {
+    background: rgba(30, 30, 46, 0.98);
+  }
+  
+  .alarm-item {
+    padding: 12px;
+    background: rgba(239, 68, 68, 0.1);
+    border-left: 4px solid #ef4444;
+    border-radius: 6px;
+    margin-bottom: 10px;
+  }
+  
+  .alarm-item.warning {
+    background: rgba(245, 158, 11, 0.1);
+    border-left-color: #f59e0b;
+  }
+
+  body.night-mode p {
+    color: #e0e0e0;
+  }
+
+  /* NEW FEATURES STYLES */
+  
+  /* Dashboard Panels */
+  .dashboard-panel {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 90%;
+    max-width: 1200px;
+    max-height: 90vh;
+    background: rgba(255, 255, 255, 0.98);
+    backdrop-filter: blur(20px);
+    border-radius: 20px;
+    box-shadow: 0 25px 80px rgba(0,0,0,0.3);
+    z-index: 2000;
+    display: none;
+    overflow-y: auto;
+    padding: 30px;
+    border: 1px solid rgba(255,255,255,0.3);
+  }
+  
+  body.night-mode .dashboard-panel {
+    background: rgba(30, 30, 46, 0.98);
+    border-color: rgba(255,255,255,0.1);
+  }
+  
+  .dashboard-panel.open {
+    display: block;
+    animation: fadeIn 0.4s ease;
+  }
+  
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  
+  .dashboard-content {
+    position: relative;
+  }
+  
+  /* Dashboard Widgets */
+  .dashboard-widget {
+    background: rgba(255, 255, 255, 0.9);
+    border-radius: 12px;
+    padding: 15px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    transition: all 0.3s ease;
+  }
+  
+  body.night-mode .dashboard-widget {
+    background: rgba(30, 30, 46, 0.9);
+  }
+  
+  .dashboard-widget:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+  }
+  
+  .widget-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(0,0,0,0.1);
+  }
+  
+  body.night-mode .widget-header {
+    border-bottom-color: rgba(255,255,255,0.1);
+  }
+  
+  .widget-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #667eea;
+  }
+  
+  body.night-mode .widget-title {
+    color: #4dabf7;
+  }
+  
+  .widget-actions {
+    display: flex;
+    gap: 5px;
+  }
+  
+  .widget-action-btn {
+    background: transparent;
+    border: none;
+    color: #667eea;
+    cursor: pointer;
+    padding: 5px;
+    border-radius: 4px;
+    transition: all 0.2s;
+  }
+  
+  .widget-action-btn:hover {
+    background: rgba(102, 126, 234, 0.1);
+  }
+  
+  body.night-mode .widget-action-btn {
+    color: #4dabf7;
+  }
+  
+  /* Chart Container */
+  .chart-container {
+    height: 200px;
+    width: 100%;
+    position: relative;
+  }
+  
+  /* Maintenance Schedule */
+  .maintenance-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    background: rgba(102, 126, 234, 0.05);
+    transition: all 0.2s;
+  }
+  
+  .maintenance-item:hover {
+    background: rgba(102, 126, 234, 0.1);
+  }
+  
+  body.night-mode .maintenance-item {
+    background: rgba(77, 171, 247, 0.05);
+  }
+  
+  body.night-mode .maintenance-item:hover {
+    background: rgba(77, 171, 247, 0.1);
+  }
+  
+  .maintenance-due {
+    color: #ef4444;
+    font-weight: 600;
+  }
+  
+  .maintenance-upcoming {
+    color: #f59e0b;
+    font-weight: 600;
+  }
+  
+  .maintenance-scheduled {
+    color: #06d6a0;
+    font-weight: 600;
+  }
+  
+  /* Environmental Monitoring */
+  .env-metric {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(0,0,0,0.05);
+  }
+  
+  body.night-mode .env-metric {
+    border-bottom-color: rgba(255,255,255,0.05);
+  }
+  
+  .env-metric:last-child {
+    border-bottom: none;
+  }
+  
+  /* Notification Center */
+  .notification-item {
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    background: rgba(102, 126, 234, 0.05);
+    border-left: 4px solid #667eea;
+  }
+  
+  body.night-mode .notification-item {
+    background: rgba(77, 171, 247, 0.05);
+    border-left-color: #4dabf7;
+  }
+  
+  .notification-item.warning {
+    border-left-color: #f59e0b;
+  }
+  
+  .notification-item.critical {
+    border-left-color: #ef4444;
+  }
+  
+  /* Advanced Filter Panel */
+  .advanced-filter-panel {
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    display: none;
+  }
+  
+  body.night-mode .advanced-filter-panel {
+    background: rgba(30, 30, 46, 0.95);
+  }
+  
+  .filter-group {
+    margin-bottom: 15px;
+  }
+  
+  .filter-group-title {
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: #667eea;
+  }
+  
+  body.night-mode .filter-group-title {
+    color: #4dabf7;
+  }
+  
+  .filter-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  
+  .filter-option {
+    padding: 6px 12px;
+    background: rgba(102, 126, 234, 0.1);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  
+  .filter-option:hover {
+    background: rgba(102, 126, 234, 0.2);
+  }
+  
+  .filter-option.active {
+    background: #667eea;
+    color: white;
+  }
+  
+  body.night-mode .filter-option {
+    background: rgba(77, 171, 247, 0.1);
+  }
+  
+  body.night-mode .filter-option.active {
+    background: #4dabf7;
+  }
+  
+  /* Filter Results Panel */
+  .filter-results-panel {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 80%;
+    max-width: 800px;
+    max-height: 80vh;
+    background: rgba(255, 255, 255, 0.98);
+    backdrop-filter: blur(20px);
+    border-radius: 20px;
+    box-shadow: 0 25px 80px rgba(0,0,0,0.3);
+    z-index: 2000;
+    display: none;
+    overflow-y: auto;
+    padding: 30px;
+    border: 1px solid rgba(255,255,255,0.3);
+  }
+  
+  body.night-mode .filter-results-panel {
+    background: rgba(30, 30, 46, 0.98);
+  }
+  
+  .filter-results-panel.open {
+    display: block;
+    animation: fadeIn 0.4s ease;
+  }
+  
+  /* Button Grid */
+  .button-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 15px;
+    margin-top: 20px;
+  }
+  
+  .grid-button {
+    padding: 15px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.3);
+    transition: all .3s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    text-align: center;
+  }
+  
+  .grid-button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+  }
+  
+  .grid-button:active {
+    transform: translateY(-1px);
+  }
+  
+  /* Mobile Responsiveness */
+  @media (max-width: 768px) {
+    .container {
+      margin: 10px;
+      padding: 15px;
+    }
+    
+    .quick-stats-bar {
+      padding: 10px 15px;
+      gap: 10px;
+    }
+    
+    .quick-stat-value {
+      font-size: 1.4rem;
+    }
+    
+    .filter-buttons {
+      gap: 5px;
+    }
+    
+    .filter-btn {
+      padding: 6px 12px;
+      font-size: 0.8rem;
+    }
+    
+    #panel {
+      width: calc(100vw - 20px);
+      left: 10px;
+    }
+    
+    #aiChatPopup {
+      width: calc(100vw - 40px);
+      height: 500px;
+      bottom: 10px;
+      right: 10px;
+    }
+    
+    .dashboard-panel {
+      width: 95%;
+      padding: 20px;
+    }
+    
+    .button-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  
+  /* Button Container */
+  .button-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    margin-bottom: 20px;
+  }
+
+  /* NEW FEATURE STYLES */
+
+  /* Live Equipment Tags */
+  .live-tooltip {
+    position: fixed;
+    background: rgba(0, 0, 0, 0.85);
+    color: white;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    z-index: 10000;
+    pointer-events: none;
+    max-width: 200px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+
+  /* Historical Timeline */
+  .timeline-panel {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 90%;
+    max-width: 1000px;
+    background: rgba(255, 255, 255, 0.98);
+    backdrop-filter: blur(20px);
+    border-radius: 12px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+    z-index: 1000;
+    padding: 20px;
+    display: none;
+  }
+  
+  body.night-mode .timeline-panel {
+    background: rgba(30, 30, 46, 0.98);
+  }
+  
+  .timeline-panel.open {
+    display: block;
+    animation: slideInUp 0.4s ease;
+  }
+  
+  .timeline-slider {
+    width: 100%;
+    margin: 15px 0;
+  }
+  
+  .timeline-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: #666;
+    margin-top: 5px;
+  }
+  
+  body.night-mode .timeline-labels {
+    color: #aaa;
+  }
+
+  /* AI Summary Button */
+  .ai-summary-btn {
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-size: 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin: 10px 0;
+    transition: all 0.2s;
+  }
+  
+  .ai-summary-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+  }
+
+  /* Predictive Failure Engine */
+  .failure-probability {
+    margin: 15px 0;
+    padding: 10px;
+    background: rgba(239, 68, 68, 0.05);
+    border-radius: 8px;
+    border-left: 4px solid #ef4444;
+  }
+  
+  .probability-bar {
+    height: 8px;
+    background: #e5e7eb;
+    border-radius: 4px;
+    margin: 8px 0;
+    overflow: hidden;
+  }
+  
+  .probability-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #ef4444, #f59e0b);
+    border-radius: 4px;
+    transition: width 0.5s ease;
+  }
+  
+  .remaining-life {
+    margin: 15px 0;
+    padding: 10px;
+    background: rgba(6, 214, 160, 0.05);
+    border-radius: 8px;
+    border-left: 4px solid #06d6a0;
+  }
+
+  /* Multi-Layer Map */
+  .map-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0.7;
+    pointer-events: none;
+    transition: opacity 0.3s;
+    border-radius: 16px;
+  }
+  
+  .layer-controls {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: rgba(255, 255, 255, 0.9);
+    border-radius: 8px;
+    padding: 10px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    z-index: 20;
+  }
+  
+  body.night-mode .layer-controls {
+    background: rgba(30, 30, 46, 0.9);
+  }
+  
+  .layer-btn {
+    display: block;
+    width: 100%;
+    padding: 8px 12px;
+    margin: 5px 0;
+    background: transparent;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+    transition: all 0.2s;
+  }
+  
+  .layer-btn.active {
+    background: #667eea;
+    color: white;
+    border-color: #667eea;
+  }
+  
+  body.night-mode .layer-btn {
+    border-color: #444;
+    color: #e0e0e0;
+  }
+  
+  body.night-mode .layer-btn.active {
+    background: #4dabf7;
+    border-color: #4dabf7;
+  }
+
+  /* AI Troubleshoot */
+  .troubleshoot-btn {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-size: 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin: 10px 0;
+    transition: all 0.2s;
+  }
+  
+  .troubleshoot-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(245, 158, 11, 0.4);
+  }
+
+  /* Heat Map */
+  .heat-map-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    border-radius: 16px;
+    opacity: 0.6;
+    transition: opacity 0.3s;
+  }
+
+  /* Workforce Management */
+  .workforce-panel {
+    position: fixed;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 350px;
+    max-height: 80vh;
+    background: rgba(255, 255, 255, 0.98);
+    backdrop-filter: blur(20px);
+    border-radius: 12px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+    z-index: 1000;
+    padding: 20px;
+    display: none;
+    overflow-y: auto;
+  }
+  
+  body.night-mode .workforce-panel {
+    background: rgba(30, 30, 46, 0.98);
+  }
+  
+  .workforce-panel.open {
+    display: block;
+    animation: slideInRight 0.4s ease;
+  }
+  
+  @keyframes slideInRight {
+    from {
+      opacity: 0;
+      transform: translateY(-50%) translateX(30px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(-50%) translateX(0);
+    }
+  }
+  
+  .technician-item {
+    padding: 10px;
+    border-radius: 6px;
+    margin-bottom: 8px;
+    background: rgba(102, 126, 234, 0.05);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  
+  body.night-mode .technician-item {
+    background: rgba(77, 171, 247, 0.05);
+  }
+
+  /* Dependency Graph */
+  .dependency-graph {
+    width: 100%;
+    height: 400px;
+    background: white;
+    border-radius: 8px;
+    margin: 15px 0;
+  }
+  
+  body.night-mode .dependency-graph {
+    background: #2d2d2d;
+  }
+
+  /* Smart Report Builder */
+  .report-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 10px;
+    margin: 15px 0;
+  }
+  
+  .report-option {
+    padding: 10px;
+    background: rgba(102, 126, 234, 0.05);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  
+  .report-option:hover {
+    background: rgba(102, 126, 234, 0.1);
+  }
+  
+  .report-option.selected {
+    background: #667eea;
+    color: white;
+  }
+  
+  body.night-mode .report-option {
+    background: rgba(77, 171, 247, 0.05);
+  }
+  
+  body.night-mode .report-option.selected {
+    background: #4dabf7;
+  }
+
+  /* Event Simulation */
+  .simulation-panel {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 80%;
+    max-width: 800px;
+    max-height: 80vh;
+    background: rgba(255, 255, 255, 0.98);
+    backdrop-filter: blur(20px);
+    border-radius: 20px;
+    box-shadow: 0 25px 80px rgba(0,0,0,0.3);
+    z-index: 2000;
+    display: none;
+    overflow-y: auto;
+    padding: 30px;
+  }
+  
+  body.night-mode .simulation-panel {
+    background: rgba(30, 30, 46, 0.98);
+  }
+  
+  .simulation-panel.open {
+    display: block;
+    animation: fadeIn 0.4s ease;
+  }
+  
+  .simulation-scenario {
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+    background: rgba(102, 126, 234, 0.05);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  
+  .simulation-scenario:hover {
+    background: rgba(102, 126, 234, 0.1);
+  }
+  
+  body.night-mode .simulation-scenario {
+    background: rgba(77, 171, 247, 0.05);
+  }
+
+  /* QR Code */
+  .qr-code {
+    width: 150px;
+    height: 150px;
+    margin: 15px auto;
+    background: white;
+    padding: 10px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  body.night-mode .qr-code {
+    background: #2d2d2d;
+  }
+
+  /* Voice Control */
+  .voice-control-btn {
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: white;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);
+    z-index: 1000;
+    transition: all 0.3s;
+  }
+  
+  .voice-control-btn.listening {
+    animation: pulse 1.5s infinite;
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+  }
+  
+  .voice-control-btn:hover {
+    transform: scale(1.1);
+  }
+
+  /* Documentation */
+  .documentation-section {
+    margin: 15px 0;
+  }
+  
+  .documentation-item {
+    padding: 10px;
+    border-radius: 6px;
+    margin-bottom: 8px;
+    background: rgba(102, 126, 234, 0.05);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  
+  .documentation-item:hover {
+    background: rgba(102, 126, 234, 0.1);
+  }
+  
+  body.night-mode .documentation-item {
+    background: rgba(77, 171, 247, 0.05);
+  }
+  
+  .pdf-viewer {
+    width: 100%;
+    height: 500px;
+    border: none;
+    border-radius: 8px;
+    margin: 15px 0;
+  }
+
+  /* Simulation Controls */
+  .simulation-controls {
+    margin: 15px 0;
+  }
+  
+  .simulation-param {
+    margin-bottom: 15px;
+  }
+  
+  .simulation-param label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: 600;
+    color: #667eea;
+  }
+  
+  .simulation-slider {
+    width: 100%;
+    margin: 10px 0;
+  }
+  
+  .simulation-value {
+    text-align: center;
+    font-weight: 600;
+    color: #667eea;
+  }
+
+  /* Equipment Selector */
+  .equipment-selector {
+    margin-bottom: 20px;
+  }
+  
+  .equipment-selector select {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background: white;
+    font-size: 14px;
+  }
+  
+  body.night-mode .equipment-selector select {
+    background: #2d2d2d;
+    color: #e0e0e0;
+    border-color: #444;
+  }
+
+  /* Multi-select for reports */
+  .multi-select-container {
+    margin: 15px 0;
+  }
+  
+  .multi-select {
+    width: 100%;
+    min-height: 120px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    padding: 10px;
+    background: white;
+    overflow-y: auto;
+  }
+  
+  body.night-mode .multi-select {
+    background: #2d2d2d;
+    color: #e0e0e0;
+    border-color: #444;
+  }
+  
+  .multi-select-option {
+    padding: 8px;
+    margin: 5px 0;
+    background: rgba(102, 126, 234, 0.05);
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  
+  .multi-select-option:hover {
+    background: rgba(102, 126, 234, 0.1);
+  }
+  
+  .multi-select-option.selected {
+    background: #667eea;
+    color: white;
+  }
+  
+  body.night-mode .multi-select-option {
+    background: rgba(77, 171, 247, 0.05);
+  }
+  
+  body.night-mode .multi-select-option.selected {
+    background: #4dabf7;
+  }
+</style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+<div class="container">
+  <h1>Stadium MEP – Advanced BMS Dashboard</h1>
+  
+  <!-- Quick Stats Bar -->
+  <div class="quick-stats-bar">
+    <div class="quick-stat-item">
+      <span class="quick-stat-value" id="totalPowerStat">1024</span>
+      <span class="quick-stat-label">Total kW</span>
+    </div>
+    <div class="quick-stat-item">
+      <span class="quick-stat-value" id="activeEquipStat">12</span>
+      <span class="quick-stat-label">Active Equipment</span>
+    </div>
+    <div class="quick-stat-item">
+      <span class="quick-stat-value" id="alarmCountStat">2</span>
+      <span class="quick-stat-label">Active Alarms</span>
+    </div>
+    <div class="quick-stat-item">
+      <span class="quick-stat-value" id="efficiencyStat">92.5%</span>
+      <span class="quick-stat-label">Avg Efficiency</span>
+    </div>
+    <div class="quick-stat-item">
+      <span class="quick-stat-value" id="costStat">$2,210</span>
+      <span class="quick-stat-label">Daily Cost</span>
+    </div>
+  </div>
+  
+  <!-- Advanced Filter Panel -->
+  <div class="advanced-filter-panel" id="advancedFilterPanel">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+      <h3 style="margin:0; color:#667eea;">Advanced Filters</h3>
+      <button class="closeBtn" onclick="toggleAdvancedFilters()">×</button>
+    </div>
+    
+    <div class="filter-group">
+      <div class="filter-group-title">Equipment Status</div>
+      <div class="filter-options">
+        <div class="filter-option" onclick="toggleFilterOption(this)">Operational</div>
+        <div class="filter-option" onclick="toggleFilterOption(this)">Standby</div>
+        <div class="filter-option" onclick="toggleFilterOption(this)">Maintenance</div>
+        <div class="filter-option" onclick="toggleFilterOption(this)">Offline</div>
+      </div>
+    </div>
+    
+    <div class="filter-group">
+      <div class="filter-group-title">Health Score</div>
+      <div class="filter-options">
+        <div class="filter-option" onclick="toggleFilterOption(this)">Excellent (90-100%)</div>
+        <div class="filter-option" onclick="toggleFilterOption(this)">Good (80-89%)</div>
+        <div class="filter-option" onclick="toggleFilterOption(this)">Fair (70-79%)</div>
+        <div class="filter-option" onclick="toggleFilterOption(this)">Poor (<70%)</div>
+      </div>
+    </div>
+    
+    <div class="filter-group">
+      <div class="filter-group-title">Energy Consumption</div>
+      <div class="filter-options">
+        <div class="filter-option" onclick="toggleFilterOption(this)">Low (<50 kW)</div>
+        <div class="filter-option" onclick="toggleFilterOption(this)">Medium (50-200 kW)</div>
+        <div class="filter-option" onclick="toggleFilterOption(this)">High (>200 kW)</div>
+      </div>
+    </div>
+    
+    <div style="display:flex; gap:10px; margin-top:20px;">
+      <button onclick="showFilterResults()" style="padding:8px 16px; background:#667eea; color:white; border:none; border-radius:6px; cursor:pointer;">Apply Filters</button>
+      <button onclick="clearAdvancedFilters()" style="padding:8px 16px; background:transparent; border:1px solid #667eea; color:#667eea; border-radius:6px; cursor:pointer;">Clear All</button>
+    </div>
+  </div>
+  
+  <!-- Search Bar -->
+  <div class="search-container">
+    <input type="text" class="search-input" id="equipmentSearch" placeholder="🔍 Search equipment by name or type...">
+    <button class="search-clear" onclick="clearSearch()">×</button>
+    <div class="search-results" id="searchResults"></div>
+  </div>
+  
+  <!-- Filter Buttons -->
+  <div class="filter-buttons">
+    <button class="filter-btn active" onclick="filterEquipment('all')">All Equipment</button>
+    <button class="filter-btn" onclick="filterEquipment('hvac')">HVAC</button>
+    <button class="filter-btn" onclick="filterEquipment('electrical')">Electrical</button>
+    <button class="filter-btn" onclick="filterEquipment('pump')">Pumps</button>
+    <button class="filter-btn" onclick="filterEquipment('favorite')">⭐ Favorites</button>
+    <button class="filter-btn" onclick="toggleAdvancedFilters()">
+      <i class="fas fa-sliders-h"></i> Advanced Filters
+    </button>
+    <!-- NEW: Timeline Toggle Button -->
+    <button class="filter-btn" onclick="toggleTimelinePanel()">
+      <i class="fas fa-history"></i> Timeline
+    </button>
+    <!-- NEW: Layer Controls Toggle -->
+    <button class="filter-btn" onclick="toggleLayerControls()">
+      <i class="fas fa-layer-group"></i> Map Layers
+    </button>
+    <!-- NEW: Heat Map Toggle -->
+    <button class="filter-btn" onclick="toggleHeatMap()">
+      <i class="fas fa-fire"></i> Heat Map
+    </button>
+    <!-- NEW: Workforce Panel Toggle -->
+    <button class="filter-btn" onclick="toggleWorkforcePanel()">
+      <i class="fas fa-users"></i> Workforce
+    </button>
+  </div>
+  
+  <!-- Day/Night Mode Toggle -->
+  <div class="mode-toggle">
+    <button class="mode-btn day-mode-btn" onclick="setDayMode()">
+      <i class="fas fa-sun"></i> Day Mode
+    </button>
+    <button class="mode-btn night-mode-btn" onclick="setNightMode()">
+      <i class="fas fa-moon"></i> Night Mode
+    </button>
+    <!-- NEW: Auto Mode Toggle -->
+    <button class="mode-btn auto-mode-btn" onclick="toggleAutoMode()" style="background:linear-gradient(135deg, #6366f1, #4f46e5); color:white;">
+      <i class="fas fa-robot"></i> Auto Mode
+    </button>
+  </div>
+  
+  <!-- Button Container -->
+  <div class="button-container">
+    <button class="grid-button" onclick="toggleOverviewDashboard()">
+      <i class="fas fa-chart-bar"></i> Equipment Overview
+    </button>
+    
+    <button class="grid-button" onclick="openPowerBI()">
+      <i class="fas fa-chart-line"></i> Power BI Dashboard
+    </button>
+    
+    <button class="grid-button" onclick="toggleAIChat()">
+      <i class="fas fa-robot"></i> AI Equipment Analyst
+    </button>
+    
+    <button class="grid-button" onclick="exportToPDF()">
+      <i class="fas fa-file-pdf"></i> Export PDF
+    </button>
+    
+    <button class="grid-button" onclick="toggleComparisonMode()">
+      <i class="fas fa-exchange-alt"></i> Compare Equipment
+    </button>
+    
+    <button class="grid-button" onclick="toggleRealTimeDashboard()">
+      <i class="fas fa-tachometer-alt"></i> Real-time Dashboard
+    </button>
+    
+    <button class="grid-button" onclick="toggleMaintenanceSchedule()">
+      <i class="fas fa-tools"></i> Maintenance Schedule
+    </button>
+    
+    <button class="grid-button" onclick="toggleEnvironmentalMonitoring()">
+      <i class="fas fa-temperature-low"></i> Environmental Monitoring
+    </button>
+    
+    <button class="grid-button" onclick="toggleNotificationCenter()">
+      <i class="fas fa-bell"></i> Notification Center
+    </button>
+    
+    <button class="grid-button" onclick="toggleDataExport()">
+      <i class="fas fa-download"></i> Data Export
+    </button>
+    
+    <!-- NEW: Dependency Graph Button -->
+    <button class="grid-button" onclick="toggleDependencyGraph()">
+      <i class="fas fa-project-diagram"></i> Dependency Graph
+    </button>
+    
+    <!-- NEW: Smart Report Builder Button -->
+    <button class="grid-button" onclick="toggleSmartReportBuilder()">
+      <i class="fas fa-file-alt"></i> Smart Reports
+    </button>
+    
+    <!-- NEW: Event Simulation Button -->
+    <button class="grid-button" onclick="toggleEventSimulation()">
+      <i class="fas fa-play-circle"></i> Event Simulation
+    </button>
+  </div>
+  
+  <div class="image-box">
+    <img src="https://i.imgur.com/JGtNPgc.jpeg" alt="Stadium Section" class="stadium-img" id="stadiumImg">
+    <video id="transitionVideo" muted>
+        <source src="https://imgur.com/gLSd3qf.mp4" type="video/mp4">
+    </video>
+    
+    <!-- NEW: Map Overlays -->
+    <img src="https://i.imgur.com/example-hvac.png" alt="HVAC Overlay" class="map-overlay" id="hvacOverlay" style="display:none;">
+    <img src="https://i.imgur.com/example-electrical.png" alt="Electrical Overlay" class="map-overlay" id="electricalOverlay" style="display:none;">
+    <img src="https://i.imgur.com/example-plumbing.png" alt="Plumbing Overlay" class="map-overlay" id="plumbingOverlay" style="display:none;">
+    
+    <!-- NEW: Heat Map Overlay -->
+    <canvas id="heatMapOverlay" class="heat-map-overlay" style="display:none;"></canvas>
+    
+    <!-- NEW: Layer Controls -->
+    <div class="layer-controls" id="layerControls" style="display:none;">
+      <button class="layer-btn" onclick="toggleLayer('hvac')">HVAC</button>
+      <button class="layer-btn" onclick="toggleLayer('electrical')">Electrical</button>
+      <button class="layer-btn" onclick="toggleLayer('plumbing')">Plumbing</button>
+    </div>
+  </div>
+</div>
+
+<!-- NEW: Timeline Panel -->
+<div class="timeline-panel" id="timelinePanel">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+    <h3 style="margin:0; color:#667eea;">Historical Timeline</h3>
+    <button class="closeBtn" onclick="toggleTimelinePanel()">×</button>
+  </div>
+  
+  <div style="display:flex; gap:10px; margin-bottom:15px;">
+    <button class="filter-btn active" onclick="setTimelineRange('24h')">24 Hours</button>
+    <button class="filter-btn" onclick="setTimelineRange('7d')">7 Days</button>
+    <button class="filter-btn" onclick="setTimelineRange('30d')">30 Days</button>
+  </div>
+  
+  <input type="range" min="0" max="100" value="50" class="timeline-slider" id="timelineSlider" oninput="updateTimeline(this.value)">
+  
+  <div class="timeline-labels">
+    <span id="timelineStart">12:00 AM</span>
+    <span id="timelineCurrent">12:00 PM</span>
+    <span id="timelineEnd">11:59 PM</span>
+  </div>
+  
+  <div id="timelineContent" style="margin-top:20px;">
+    <!-- Timeline content will be populated here -->
+  </div>
+</div>
+
+<!-- NEW: Workforce Panel -->
+<div class="workforce-panel" id="workforcePanel">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+    <h3 style="margin:0; color:#667eea;">Workforce Management</h3>
+    <button class="closeBtn" onclick="toggleWorkforcePanel()">×</button>
+  </div>
+  
+  <div id="workforceContent">
+    <div class="technician-item">
+      <div>
+        <strong>John Smith</strong>
+        <div style="font-size:0.85rem; color:#666;">HVAC Technician</div>
+      </div>
+      <div style="color:#06d6a0; font-weight:600;">ON DUTY</div>
+    </div>
+    
+    <div class="technician-item">
+      <div>
+        <strong>Sarah Johnson</strong>
+        <div style="font-size:0.85rem; color:#666;">Electrical Engineer</div>
+      </div>
+      <div style="color:#f59e0b; font-weight:600;">ON BREAK</div>
+    </div>
+    
+    <div class="technician-item">
+      <div>
+        <strong>Mike Davis</strong>
+        <div style="font-size:0.85rem; color:#666;">Plumbing Specialist</div>
+      </div>
+      <div style="color:#ef4444; font-weight:600;">OFF DUTY</div>
+    </div>
+  </div>
+  
+  <div style="margin-top:20px;">
+    <h4 style="margin:0 0 10px; color:#667eea;">Active Tasks</h4>
+    <div class="technician-item">
+      <div>
+        <strong>AHU-01 Filter Replacement</strong>
+        <div style="font-size:0.85rem; color:#666;">Assigned to: John Smith</div>
+      </div>
+      <div style="color:#f59e0b; font-weight:600;">IN PROGRESS</div>
+    </div>
+    
+    <div class="technician-item">
+      <div>
+        <strong>Chiller Inspection</strong>
+        <div style="font-size:0.85rem; color:#666;">Assigned to: Sarah Johnson</div>
+      </div>
+      <div style="color:#06d6a0; font-weight:600;">COMPLETED</div>
+    </div>
+  </div>
+</div>
+
+<!-- NEW: Dependency Graph Panel -->
+<div id="dependencyGraphPanel" class="dashboard-panel">
+  <div class="dashboard-content">
+    <button class="closeBtn" onclick="toggleDependencyGraph()">×</button>
+    <h2 style="text-align:center;margin-bottom:30px;background:linear-gradient(135deg, #8b5cf6, #7c3aed);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-size:2rem;">Equipment Dependency Graph</h2>
+    
+    <div class="dependency-graph" id="dependencyGraph">
+      <!-- Dependency graph will be rendered here -->
+    </div>
+    
+    <div style="margin-top:20px;">
+      <p style="text-align:center; color:#666;">This diagram shows the hierarchical relationships between equipment systems.</p>
+    </div>
+  </div>
+</div>
+
+<!-- NEW: Smart Report Builder Panel -->
+<div id="smartReportPanel" class="dashboard-panel">
+  <div class="dashboard-content">
+    <button class="closeBtn" onclick="toggleSmartReportBuilder()">×</button>
+    <h2 style="text-align:center;margin-bottom:30px;background:linear-gradient(135deg, #f59e0b, #d97706);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-size:2rem;">Smart Report Builder</h2>
+    
+    <div class="dashboard-widget">
+      <div class="widget-header">
+        <div class="widget-title">Report Components</div>
+      </div>
+      <div class="report-options">
+        <div class="report-option selected" onclick="toggleReportOption(this)">Executive Summary</div>
+        <div class="report-option selected" onclick="toggleReportOption(this)">Energy Consumption</div>
+        <div class="report-option selected" onclick="toggleReportOption(this)">Equipment Health</div>
+        <div class="report-option" onclick="toggleReportOption(this)">Maintenance Schedule</div>
+        <div class="report-option" onclick="toggleReportOption(this)">Environmental Data</div>
+        <div class="report-option" onclick="toggleReportOption(this)">Cost Analysis</div>
+      </div>
+    </div>
+    
+    <div class="dashboard-widget">
+      <div class="widget-header">
+        <div class="widget-title">Equipment Selection</div>
+      </div>
+      <div class="multi-select-container">
+        <div class="multi-select" id="reportEquipmentSelect">
+          <!-- Equipment options will be populated here -->
+        </div>
+        <div style="margin-top:10px; display:flex; gap:10px;">
+          <button onclick="selectAllEquipment()" style="padding:6px 12px; background:#667eea; color:white; border:none; border-radius:4px; cursor:pointer; font-size:12px;">Select All</button>
+          <button onclick="clearEquipmentSelection()" style="padding:6px 12px; background:transparent; border:1px solid #667eea; color:#667eea; border-radius:4px; cursor:pointer; font-size:12px;">Clear All</button>
+        </div>
+      </div>
+    </div>
+    
+    <div class="dashboard-widget">
+      <div class="widget-header">
+        <div class="widget-title">Report Settings</div>
+      </div>
+      <div style="padding:15px;">
+        <div style="margin-bottom:15px;">
+          <label style="display:block; margin-bottom:5px; font-weight:600;">Date Range</label>
+          <div style="display:flex; gap:10px;">
+            <input type="date" id="reportStartDate" style="padding:8px; border:1px solid #ddd; border-radius:4px; flex:1;">
+            <span style="display:flex; align-items:center;">to</span>
+            <input type="date" id="reportEndDate" style="padding:8px; border:1px solid #ddd; border-radius:4px; flex:1;">
+          </div>
+        </div>
+        
+        <div style="margin-bottom:15px;">
+          <label style="display:block; margin-bottom:5px; font-weight:600;">Report Format</label>
+          <div style="display:flex; gap:10px;">
+            <button style="padding:8px 16px; background:#ef4444; color:white; border:none; border-radius:6px; cursor:pointer;" onclick="generateSmartReport('pdf')">
+              <i class="fas fa-file-pdf"></i> PDF
+            </button>
+            <button style="padding:8px 16px; background:#06d6a0; color:white; border:none; border-radius:6px; cursor:pointer;" onclick="generateSmartReport('html')">
+              <i class="fas fa-file-code"></i> HTML
+            </button>
+          </div>
+        </div>
+        
+        <button style="width:100%; padding:12px; background:#667eea; color:white; border:none; border-radius:6px; font-weight:600; cursor:pointer;" onclick="generateSmartReport()">
+          Generate Report
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- NEW: Event Simulation Panel -->
+<div id="eventSimulationPanel" class="simulation-panel">
+  <div class="dashboard-content">
+    <button class="closeBtn" onclick="toggleEventSimulation()">×</button>
+    <h2 style="text-align:center;margin-bottom:30px;background:linear-gradient(135deg, #3b82f6, #1d4ed8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-size:2rem;">Event Simulation</h2>
+    
+    <div class="dashboard-widget">
+      <div class="widget-header">
+        <div class="widget-title">Simulation Parameters</div>
+      </div>
+      <div style="padding:15px;">
+        <div class="equipment-selector">
+          <label style="display:block; margin-bottom:5px; font-weight:600;">Select Equipment</label>
+          <select id="simulationEquipment" onchange="updateSimulationParameters()">
+            <!-- Equipment options will be populated here -->
+          </select>
+        </div>
+        
+        <div id="simulationParameters">
+          <!-- Simulation parameters will be populated here based on equipment selection -->
+        </div>
+        
+        <button style="width:100%; padding:12px; background:#667eea; color:white; border:none; border-radius:6px; font-weight:600; cursor:pointer; margin-top:15px;" onclick="runSimulation()">
+          Run Simulation
+        </button>
+      </div>
+    </div>
+    
+    <div id="simulationResults" style="display:none;">
+      <div class="dashboard-widget">
+        <div class="widget-header">
+          <div class="widget-title">Simulation Results</div>
+        </div>
+        <div id="simulationResultsContent">
+          <!-- Simulation results will be displayed here -->
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Alarm Badge & Panel -->
+<div class="alarm-badge" onclick="toggleAlarmPanel()">
+  🔔 <span id="alarmCount">2</span> Alarms
+</div>
+
+<div id="alarmPanel">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+    <h3 style="margin:0; color:#ef4444;">Active Alarms</h3>
+    <button class="closeBtn" onclick="toggleAlarmPanel()">×</button>
+  </div>
+  <div class="alarm-item warning">
+    <strong>AHU-01 Filter</strong><br>
+    <small>Filter pressure high - Maintenance recommended</small><br>
+    <small style="color:#999;">2 hours ago</small>
+  </div>
+  <div class="alarm-item warning">
+    <strong>Sprinkler Pump</strong><br>
+    <small>System in standby mode</small><br>
+    <small style="color:#999;">1 day ago</small>
+  </div>
+</div>
+
+<!-- Comparison Panel -->
+<div id="comparisonPanel" class="dashboard-panel">
+  <div class="dashboard-content">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+      <h3 style="margin:0; color:#667eea;">Equipment Comparison</h3>
+      <button class="closeBtn" onclick="toggleComparisonMode()">×</button>
+    </div>
+    <p style="margin-bottom:15px; color:#666;">Click equipment on the map to add to comparison (max 3)</p>
+    <div class="comparison-grid" id="comparisonContent"></div>
+  </div>
+</div>
+
+<!-- Equipment Overview Dashboard -->
+<div id="overviewDashboard" class="dashboard-panel">
+  <div class="dashboard-content">
+    <button class="closeBtn" onclick="toggleOverviewDashboard()">×</button>
+    <h2 style="text-align:center;margin-bottom:30px;background:linear-gradient(135deg, #667eea, #764ba2);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-size:2rem;">Equipment Status Overview</h2>
+    <div id="overviewContent"></div>
+  </div>
+</div>
+
+<!-- Real-time Dashboard -->
+<div id="realTimeDashboard" class="dashboard-panel">
+  <div class="dashboard-content">
+    <button class="closeBtn" onclick="toggleRealTimeDashboard()">×</button>
+    <h2 style="text-align:center;margin-bottom:30px;background:linear-gradient(135deg, #3b82f6, #1d4ed8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-size:2rem;">Real-time Dashboard</h2>
+    
+    <div class="dashboard-widget">
+      <div class="widget-header">
+        <div class="widget-title">Energy Consumption</div>
+        <div class="widget-actions">
+          <button class="widget-action-btn"><i class="fas fa-sync-alt"></i></button>
+          <button class="widget-action-btn"><i class="fas fa-expand-alt"></i></button>
+        </div>
+      </div>
+      <div class="chart-container">
+        <canvas id="energyChart"></canvas>
+      </div>
+    </div>
+    
+    <div class="dashboard-widget">
+      <div class="widget-header">
+        <div class="widget-title">Equipment Health Status</div>
+        <div class="widget-actions">
+          <button class="widget-action-btn"><i class="fas fa-sync-alt"></i></button>
+        </div>
+      </div>
+      <div class="chart-container">
+        <canvas id="healthChart"></canvas>
+      </div>
+    </div>
+    
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+      <div class="dashboard-widget">
+        <div class="widget-header">
+          <div class="widget-title">Power Distribution</div>
+        </div>
+        <div class="chart-container">
+          <canvas id="powerChart"></canvas>
+        </div>
+      </div>
+      
+      <div class="dashboard-widget">
+        <div class="widget-header">
+          <div class="widget-title">Temperature Trends</div>
+        </div>
+        <div class="chart-container">
+          <canvas id="tempChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Maintenance Schedule -->
+<div id="maintenanceSchedule" class="dashboard-panel">
+  <div class="dashboard-content">
+    <button class="closeBtn" onclick="toggleMaintenanceSchedule()">×</button>
+    <h2 style="text-align:center;margin-bottom:30px;background:linear-gradient(135deg, #f59e0b, #d97706);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-size:2rem;">Maintenance Schedule</h2>
+    
+    <div class="dashboard-widget">
+      <div class="widget-header">
+        <div class="widget-title">Upcoming Maintenance</div>
+        <div class="widget-actions">
+          <button class="widget-action-btn"><i class="fas fa-plus"></i></button>
+        </div>
+      </div>
+      <div id="maintenanceList">
+        <div class="maintenance-item">
+          <div>
+            <strong>AHU-01 Filter Replacement</strong>
+            <div style="font-size:0.85rem; color:#666;">Due: Nov 25, 2025</div>
+          </div>
+          <div class="maintenance-due">DUE IN 7 DAYS</div>
+        </div>
+        <div class="maintenance-item">
+          <div>
+            <strong>Chiller Tube Cleaning</strong>
+            <div style="font-size:0.85rem; color:#666;">Due: Dec 10, 2025</div>
+          </div>
+          <div class="maintenance-upcoming">UPCOMING</div>
+        </div>
+        <div class="maintenance-item">
+          <div>
+            <strong>Boiler Inspection</strong>
+            <div style="font-size:0.85rem; color:#666;">Due: Jan 15, 2026</div>
+          </div>
+          <div class="maintenance-scheduled">SCHEDULED</div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="dashboard-widget">
+      <div class="widget-header">
+        <div class="widget-title">Maintenance History</div>
+      </div>
+      <div class="chart-container">
+        <canvas id="maintenanceChart"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Environmental Monitoring -->
+<div id="environmentalMonitoring" class="dashboard-panel">
+  <div class="dashboard-content">
+    <button class="closeBtn" onclick="toggleEnvironmentalMonitoring()">×</button>
+    <h2 style="text-align:center;margin-bottom:30px;background:linear-gradient(135deg, #10b981, #059669);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-size:2rem;">Environmental Monitoring</h2>
+    
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+      <div class="dashboard-widget">
+        <div class="widget-header">
+          <div class="widget-title">Temperature & Humidity</div>
+        </div>
+        <div style="padding: 15px;">
+          <div class="env-metric">
+            <span>Indoor Temperature</span>
+            <span>72.4°F</span>
+          </div>
+          <div class="env-metric">
+            <span>Outdoor Temperature</span>
+            <span>68.2°F</span>
+          </div>
+          <div class="env-metric">
+            <span>Indoor Humidity</span>
+            <span>45%</span>
+          </div>
+          <div class="env-metric">
+            <span>Outdoor Humidity</span>
+            <span>62%</span>
+          </div>
+        </div>
+      </div>
+      
+      <div class="dashboard-widget">
+        <div class="widget-header">
+          <div class="widget-title">Air Quality</div>
+        </div>
+        <div style="padding: 15px;">
+          <div class="env-metric">
+            <span>CO₂ Levels</span>
+            <span>650 ppm</span>
+          </div>
+          <div class="env-metric">
+            <span>PM2.5</span>
+            <span>12 μg/m³</span>
+          </div>
+          <div class="env-metric">
+            <span>VOC</span>
+            <span>0.3 ppm</span>
+          </div>
+          <div class="env-metric">
+            <span>Air Quality Index</span>
+            <span style="color:#06d6a0;">Good</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="dashboard-widget">
+      <div class="widget-header">
+        <div class="widget-title">Environmental Trends</div>
+      </div>
+      <div class="chart-container">
+        <canvas id="environmentChart"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Notification Center -->
+<div id="notificationCenter" class="dashboard-panel">
+  <div class="dashboard-content">
+    <button class="closeBtn" onclick="toggleNotificationCenter()">×</button>
+    <h2 style="text-align:center;margin-bottom:30px;background:linear-gradient(135deg, #8b5cf6, #7c3aed);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-size:2rem;">Notification Center</h2>
+    
+    <div class="dashboard-widget">
+      <div class="widget-header">
+        <div class="widget-title">Recent Notifications</div>
+        <div class="widget-actions">
+          <button class="widget-action-btn"><i class="fas fa-check-double"></i> Mark all as read</button>
+        </div>
+      </div>
+      <div id="notificationList">
+        <div class="notification-item critical">
+          <strong>AHU-01 Filter Pressure High</strong>
+          <div style="font-size:0.85rem; margin-top:5px;">Filter pressure exceeding normal limits. Maintenance recommended.</div>
+          <div style="font-size:0.75rem; color:#999; margin-top:5px;">2 hours ago</div>
+        </div>
+        <div class="notification-item warning">
+          <strong>Sprinkler Pump in Standby</strong>
+          <div style="font-size:0.85rem; margin-top:5px;">System has been in standby mode for 24 hours.</div>
+          <div style="font-size:0.75rem; color:#999; margin-top:5px;">1 day ago</div>
+        </div>
+        <div class="notification-item">
+          <strong>Chiller Efficiency Optimal</strong>
+          <div style="font-size:0.85rem; margin-top:5px;">Chiller operating at peak efficiency (0.58 kW/ton).</div>
+          <div style="font-size:0.75rem; color:#999; margin-top:5px;">3 days ago</div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="dashboard-widget">
+      <div class="widget-header">
+        <div class="widget-title">Notification Settings</div>
+      </div>
+      <div style="padding: 15px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <span>Email Notifications</span>
+          <label class="switch">
+            <input type="checkbox" checked>
+            <span class="slider round"></span>
+          </label>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <span>Push Notifications</span>
+          <label class="switch">
+            <input type="checkbox" checked>
+            <span class="slider round"></span>
+          </label>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <span>Critical Alerts Only</span>
+          <label class="switch">
+            <input type="checkbox">
+            <span class="slider round"></span>
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Data Export Panel -->
+<div id="dataExportPanel" class="dashboard-panel">
+  <div class="dashboard-content">
+    <button class="closeBtn" onclick="toggleDataExport()">×</button>
+    <h2 style="text-align:center;margin-bottom:30px;background:linear-gradient(135deg, #6366f1, #4f46e5);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-size:2rem;">Data Export</h2>
+    
+    <div class="dashboard-widget">
+      <div class="widget-header">
+        <div class="widget-title">Export Options</div>
+      </div>
+      <div style="padding: 15px;">
+        <div style="margin-bottom:15px;">
+          <label style="display:block; margin-bottom:5px; font-weight:600;">Date Range</label>
+          <div style="display:flex; gap:10px;">
+            <input type="date" style="padding:8px; border:1px solid #ddd; border-radius:4px; flex:1;">
+            <span style="display:flex; align-items:center;">to</span>
+            <input type="date" style="padding:8px; border:1px solid #ddd; border-radius:4px; flex:1;">
+          </div>
+        </div>
+        
+        <div style="margin-bottom:15px;">
+          <label style="display:block; margin-bottom:5px; font-weight:600;">Data Type</label>
+          <select style="width:100%; padding:8px; border:1px solid #ddd; border-radius:4px;">
+            <option>All Equipment Data</option>
+            <option>Energy Consumption</option>
+            <option>Equipment Health</option>
+            <option>Maintenance Records</option>
+            <option>Environmental Data</option>
+          </select>
+        </div>
+        
+        <div style="margin-bottom:15px;">
+          <label style="display:block; margin-bottom:5px; font-weight:600;">Format</label>
+          <div style="display:flex; gap:10px;">
+            <button style="padding:8px 16px; background:#ef4444; color:white; border:none; border-radius:6px; cursor:pointer;" onclick="exportToPDF()">
+              <i class="fas fa-file-pdf"></i> PDF
+            </button>
+            <button style="padding:8px 16px; background:#06d6a0; color:white; border:none; border-radius:6px; cursor:pointer;" onclick="exportToCSV()">
+              <i class="fas fa-file-csv"></i> CSV
+            </button>
+            <button style="padding:8px 16px; background:#10b981; color:white; border:none; border-radius:6px; cursor:pointer;" onclick="exportToExcel()">
+              <i class="fas fa-file-excel"></i> Excel
+            </button>
+          </div>
+        </div>
+        
+        <button style="width:100%; padding:12px; background:#667eea; color:white; border:none; border-radius:6px; font-weight:600; cursor:pointer;">
+          Generate Export
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Filter Results Panel -->
+<div id="filterResultsPanel" class="filter-results-panel">
+  <div class="dashboard-content">
+    <button class="closeBtn" onclick="toggleFilterResults()">×</button>
+    <h2 style="text-align:center;margin-bottom:30px;background:linear-gradient(135deg, #667eea, #764ba2);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-size:2rem;">Filter Results</h2>
+    <div id="filterResultsContent"></div>
+  </div>
+</div>
+
+<!-- Equipment Info Panel -->
+<div id="panel">
+  <button class="closeBtn" onclick="closePanel()">×</button>
+  <div id="content">
+    <div class="title"><i class="fas fa-microchip"></i> Click Equipment</div>
+  </div>
+</div>
+
+<!-- AI Chat Popup -->
+<div id="aiChatPopup">
+  <div class="ai-header">
+    <strong>🤖 Advanced AI Analyst</strong>
+    <button onclick="toggleAIChat()" style="background:transparent; border:none; color:white; font-size:20px; cursor:pointer;">×</button>
+  </div>
+  <div class="ai-chat-container" id="aiChatMessages">
+    <div class="ai-message ai-bot">
+      <strong>AI Assistant:</strong> Hello! I'm your advanced AI equipment analyst with predictive capabilities. I can help you with:<br><br>
+      🔍 <strong>Waste Detection</strong> - Identify top energy waste hotspots<br>
+      🔮 <strong>Predictive Analytics</strong> - Forecast equipment health & failures<br>
+      💰 <strong>ROI Analysis</strong> - Calculate returns on efficiency investments<br>
+      🎯 <strong>Scenario Planning</strong> - Model "what-if" optimization strategies<br>
+      📊 <strong>Benchmarking</strong> - Compare against industry standards<br>
+      📈 <strong>Trend Analysis</strong> - Identify patterns & anomalies<br>
+      🔧 <strong>Smart Prioritization</strong> - Risk-based maintenance scheduling<br><br>
+      Try asking: "Show me energy waste hotspots" or "Predict equipment failures" or "Calculate ROI for investments"
+    </div>
+  </div>
+  <div class="ai-input-container">
+    <input type="text" id="aiInput" placeholder="Ask me anything about building performance..." 
+           style="width:100%; padding:10px; border:1px solid #ddd; border-radius:6px; font-size:14px;"
+           onkeypress="if(event.key==='Enter') sendAIMessage()">
+    <button onclick="sendAIMessage()" 
+            style="width:100%; margin-top:10px; padding:10px; background:#10b981; color:white; border:none; border-radius:6px; cursor:pointer;font-weight:600;">
+      Send Message
+    </button>
+  </div>
+</div>
+
+<!-- NEW: Voice Control Button -->
+<button class="voice-control-btn" id="voiceControlBtn" onclick="toggleVoiceControl()">
+  <i class="fas fa-microphone"></i>
+</button>
+
+<script>
+// Global Variables
+let currentMode = 'day';
+let currentEquipment = null;
+let chatHistory = [];
+let conversationContext = {
+  lastTopics: [],
+  lastEquipment: [],
+  analysisDepth: 'basic',
+  userIntent: null
+};
+let realTimeInterval = null;
+let chartInstances = {};
+let favorites = JSON.parse(localStorage.getItem('equipmentFavorites') || '[]');
+let currentFilter = 'all';
+let comparisonMode = false;
+let comparisonItems = [];
+let autoModeEnabled = false;
+let voiceControlActive = false;
+let recognition = null;
+
+// Equipment data array
+const equipment = [
+  {id: "chiller", name: "Water-Cooled Chiller CH-01", centerX: 49.50, centerY: 79.00, type: "chiller", health: 94},
+  {id: "boiler", name: "Hot Water Boiler B-01", centerX: 57.00, centerY: 79.00, type: "boiler", health: 88},
+  {id: "hvac", name: "AHU-01", centerX: 69.00, centerY: 81.00, type: "ahu", health: 85},
+  {id: "vav1", name: "VAV-101 (1st Floor)", centerX: 52.50, centerY: 70.80, type: "vav", btnWidth: 2.5, btnHeight: 1.25, floor: 1, health: 92},
+  {id: "vav2", name: "VAV-201 (2nd Floor)", centerX: 52.50, centerY: 63.00, type: "vav", btnWidth: 2.5, btnHeight: 1.25, floor: 2, health: 95},
+  {id: "vav3", name: "VAV-301 (3rd Floor)", centerX: 52.50, centerY: 57.70, type: "vav", btnWidth: 2.5, btnHeight: 1.25, floor: 3, health: 93},
+  {id: "vav4", name: "VAV-401 (4th Floor)", centerX: 52.50, centerY: 52.20, type: "vav", btnWidth: 2.5, btnHeight: 1.25, floor: 4, health: 90},
+  {id: "elec", name: "Electrical Access Panel (All Floors)", centerX: 58.50, centerY: 72.47, type: "electrical", btnWidth: 2.5, btnHeight: 2.5, health: 96},
+  {id: "expTank", name: "Boiler Expansion Tank (B-01)", centerX: 62.54, centerY: 81.02, type: "expansionTank", btnWidth: 1.25, btnHeight: 4.0, linkedTo: "boiler", health: 90},
+  {id: "hotPump", name: "Hot Water Pump", centerX: 54.01, centerY: 76.23, type: "hotWaterPump", btnWidth: 1.25, btnHeight: 1.00, linkedTo: "boiler", health: 89},
+  {id: "coldPump", name: "Cold Water Pump", centerX: 55.41, centerY: 76.23, type: "coldWaterPump", btnWidth: 1.25, btnHeight: 1.00, linkedTo: "chiller", health: 91},
+  {id: "sprinklerPump", name: "Sprinkler Booster Pump", centerX: 57.32, centerY: 76.23, type: "sprinklerPump", btnWidth: 1.25, btnHeight: 1.00, health: 85}
+];
+
+// Equipment data structures
+const vavData = {
+  1: {
+    airflow: [["Supply Airflow","420 CFM","status-on"],["Damper Position","68 %","status-on"]],
+    temperatures: [["Zone Temperature","72.4°F","status-on"]],
+    control: [["Occupancy Mode","OCCUPIED","status-on"]],
+    alarms: [["Low Airflow Alarm","CLEAR","status-on"]]
+  },
+  2: {
+    airflow: [["Supply Airflow","380 CFM","status-on"],["Damper Position","72 %","status-on"]],
+    temperatures: [["Zone Temperature","71.8°F","status-on"]],
+    control: [["Occupancy Mode","OCCUPIED","status-on"]],
+    alarms: [["Low Airflow Alarm","CLEAR","status-on"]]
+  },
+  3: {
+    airflow: [["Supply Airflow","360 CFM","status-on"],["Damper Position","70 %","status-on"]],
+    temperatures: [["Zone Temperature","73.1°F","status-on"]],
+    control: [["Occupancy Mode","OCCUPIED","status-on"]],
+    alarms: [["Low Airflow Alarm","CLEAR","status-on"]]
+  },
+  4: {
+    airflow: [["Supply Airflow","340 CFM","status-on"],["Damper Position","66 %","status-on"]],
+    temperatures: [["Zone Temperature","70.9°F","status-on"]],
+    control: [["Occupancy Mode","OCCUPIED","status-on"]],
+    alarms: [["Low Airflow Alarm","CLEAR","status-on"]]
+  }
+};
+
+// Mock live data for equipment
+const liveEquipmentData = {
+  "chiller": { power: "428 kW", status: "Operational", temp: "44.2°F", efficiency: "94%" },
+  "boiler": { power: "215 kW", status: "Operational", temp: "178°F", efficiency: "88%" },
+  "hvac": { power: "85 kW", status: "Operational", airflow: "18,240 CFM", efficiency: "85%" },
+  "vav1": { power: "2.1 kW", status: "Operational", temp: "72.4°F", airflow: "420 CFM" },
+  "vav2": { power: "1.9 kW", status: "Operational", temp: "71.8°F", airflow: "380 CFM" },
+  "vav3": { power: "1.8 kW", status: "Operational", temp: "73.1°F", airflow: "360 CFM" },
+  "vav4": { power: "1.7 kW", status: "Operational", temp: "70.9°F", airflow: "340 CFM" },
+  "elec": { power: "Total: 1024 kW", status: "Operational", load: "78%", voltage: "480V" },
+  "expTank": { pressure: "12 psi", status: "Operational", temp: "178°F", level: "Normal" },
+  "hotPump": { power: "18 kW", status: "Operational", flow: "120 GPM", pressure: "45 psi" },
+  "coldPump": { power: "22 kW", status: "Operational", flow: "150 GPM", pressure: "52 psi" },
+  "sprinklerPump": { power: "15 kW", status: "Standby", pressure: "110 psi", flow: "0 GPM" }
+};
+
+// Historical data for timeline
+const historicalData = {
+  "24h": {
+    labels: ["00:00", "04:00", "08:00", "12:00", "16:00", "20:00"],
+    power: [890, 780, 920, 1100, 1050, 950],
+    events: [
+      { time: "02:15", equipment: "AHU-01", type: "Maintenance", description: "Filter inspection" },
+      { time: "14:30", equipment: "Chiller", type: "Alarm", description: "High temperature warning" }
+    ]
+  },
+  "7d": {
+    labels: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+    power: [18500, 19840, 19200, 18750, 19420, 14220, 15200],
+    events: [
+      { time: "Tue", equipment: "Boiler", type: "Maintenance", description: "Annual inspection" },
+      { time: "Thu", equipment: "Electrical", type: "Alarm", description: "Voltage fluctuation" }
+    ]
+  },
+  "30d": {
+    labels: ["Week 1", "Week 2", "Week 3", "Week 4"],
+    power: [125000, 132000, 128500, 130200],
+    events: [
+      { time: "Week 1", equipment: "All", type: "Maintenance", description: "Quarterly system check" },
+      { time: "Week 3", equipment: "Pumps", type: "Upgrade", description: "VFD installation" }
+    ]
+  }
+};
+
+// Simulation parameters for different equipment types
+const simulationParameters = {
+  "chiller": [
+    { name: "Cooling Load", min: 50, max: 100, value: 78, unit: "%" },
+    { name: "Condenser Temp", min: 70, max: 95, value: 85, unit: "°F" },
+    { name: "Evaporator Temp", min: 40, max: 50, value: 44, unit: "°F" }
+  ],
+  "boiler": [
+    { name: "Firing Rate", min: 50, max: 100, value: 84, unit: "%" },
+    { name: "Supply Temp", min: 160, max: 200, value: 178, unit: "°F" },
+    { name: "Return Temp", min: 120, max: 160, value: 140, unit: "°F" }
+  ],
+  "hvac": [
+    { name: "Supply Airflow", min: 10000, max: 25000, value: 18240, unit: "CFM" },
+    { name: "Return Airflow", min: 8000, max: 22000, value: 17500, unit: "CFM" },
+    { name: "Mixed Air Temp", min: 65, max: 80, value: 72, unit: "°F" }
+  ],
+  "vav1": [
+    { name: "Damper Position", min: 0, max: 100, value: 68, unit: "%" },
+    { name: "Airflow", min: 200, max: 500, value: 420, unit: "CFM" },
+    { name: "Zone Temp", min: 68, max: 76, value: 72.4, unit: "°F" }
+  ],
+  "vav2": [
+    { name: "Damper Position", min: 0, max: 100, value: 72, unit: "%" },
+    { name: "Airflow", min: 200, max: 500, value: 380, unit: "CFM" },
+    { name: "Zone Temp", min: 68, max: 76, value: 71.8, unit: "°F" }
+  ],
+  "vav3": [
+    { name: "Damper Position", min: 0, max: 100, value: 70, unit: "%" },
+    { name: "Airflow", min: 200, max: 500, value: 360, unit: "CFM" },
+    { name: "Zone Temp", min: 68, max: 76, value: 73.1, unit: "°F" }
+  ],
+  "vav4": [
+    { name: "Damper Position", min: 0, max: 100, value: 66, unit: "%" },
+    { name: "Airflow", min: 200, max: 500, value: 340, unit: "CFM" },
+    { name: "Zone Temp", min: 68, max: 76, value: 70.9, unit: "°F" }
+  ],
+  "elec": [
+    { name: "Total Load", min: 500, max: 1500, value: 1024, unit: "kW" },
+    { name: "Voltage", min: 460, max: 480, value: 478, unit: "V" },
+    { name: "Power Factor", min: 0.85, max: 0.99, value: 0.96, unit: "" }
+  ],
+  "hotPump": [
+    { name: "Flow Rate", min: 80, max: 150, value: 120, unit: "GPM" },
+    { name: "Pressure", min: 30, max: 60, value: 45, unit: "psi" },
+    { name: "Power", min: 15, max: 25, value: 18, unit: "kW" }
+  ],
+  "coldPump": [
+    { name: "Flow Rate", min: 100, max: 180, value: 150, unit: "GPM" },
+    { name: "Pressure", min: 40, max: 70, value: 52, unit: "psi" },
+    { name: "Power", min: 18, max: 30, value: 22, unit: "kW" }
+  ],
+  "sprinklerPump": [
+    { name: "System Pressure", min: 80, max: 150, value: 110, unit: "psi" },
+    { name: "Standby Power", min: 10, max: 20, value: 15, unit: "kW" },
+    { name: "Flow Rate", min: 0, max: 500, value: 0, unit: "GPM" }
+  ]
+};
+
+// ==================== NEW FEATURE FUNCTIONS ====================
+
+// 1. Live Equipment Tags
+function initLiveTooltips() {
+  const tooltip = document.createElement('div');
+  tooltip.className = 'live-tooltip';
+  tooltip.id = 'liveTooltip';
+  document.body.appendChild(tooltip);
+  
+  document.querySelectorAll('.equip-btn').forEach(btn => {
+    btn.addEventListener('mousemove', (e) => {
+      const eqId = btn.dataset.id;
+      const eqData = liveEquipmentData[eqId];
+      if (!eqData) return;
+      
+      const tooltip = document.getElementById('liveTooltip');
+      tooltip.innerHTML = `
+        <strong>${equipment.find(e => e.id === eqId).name}</strong><br>
+        Power: ${eqData.power}<br>
+        Status: ${eqData.status}<br>
+        ${eqData.temp ? `Temp: ${eqData.temp}<br>` : ''}
+        ${eqData.airflow ? `Airflow: ${eqData.airflow}<br>` : ''}
+        ${eqData.efficiency ? `Efficiency: ${eqData.efficiency}` : ''}
+      `;
+      
+      tooltip.style.left = (e.pageX + 15) + 'px';
+      tooltip.style.top = (e.pageY + 15) + 'px';
+      tooltip.style.display = 'block';
+    });
+    
+    btn.addEventListener('mouseleave', () => {
+      document.getElementById('liveTooltip').style.display = 'none';
+    });
+  });
+}
+
+// 2. Historical Timeline Slider
+function toggleTimelinePanel() {
+  const panel = document.getElementById('timelinePanel');
+  panel.classList.toggle('open');
+  if (panel.classList.contains('open')) {
+    setTimelineRange('24h');
+  }
+}
+
+function setTimelineRange(range) {
+  const data = historicalData[range];
+  if (!data) return;
+  
+  document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+  event.target.classList.add('active');
+  
+  const slider = document.getElementById('timelineSlider');
+  const startLabel = document.getElementById('timelineStart');
+  const currentLabel = document.getElementById('timelineCurrent');
+  const endLabel = document.getElementById('timelineEnd');
+  
+  startLabel.textContent = data.labels[0];
+  endLabel.textContent = data.labels[data.labels.length - 1];
+  
+  slider.max = data.labels.length - 1;
+  slider.value = Math.floor(data.labels.length / 2);
+  
+  updateTimeline(slider.value);
+}
+
+function updateTimeline(value) {
+  const range = document.querySelector('.filter-btn.active').textContent.trim();
+  const data = historicalData[range === '24 Hours' ? '24h' : range === '7 Days' ? '7d' : '30d'];
+  const index = parseInt(value);
+  
+  document.getElementById('timelineCurrent').textContent = data.labels[index];
+  
+  const content = document.getElementById('timelineContent');
+  content.innerHTML = `
+    <div style="display:flex; justify-content:space-between; margin-bottom:15px;">
+      <div>
+        <strong>Power Consumption</strong>
+        <div style="font-size:1.5rem; font-weight:800; color:#667eea;">${data.power[index]} ${range === '24 Hours' ? 'kW' : 'kWh'}</div>
+      </div>
+      <div>
+        <strong>Time Period</strong>
+        <div style="font-size:1.2rem; color:#666;">${data.labels[index]}</div>
+      </div>
+    </div>
+    
+    <div style="margin-top:20px;">
+      <strong>Events during this period:</strong>
+      ${data.events.filter(event => event.time === data.labels[index]).map(event => `
+        <div class="alarm-item ${event.type === 'Alarm' ? 'warning' : ''}" style="margin-top:10px;">
+          <strong>${event.equipment}</strong><br>
+          <small>${event.type}: ${event.description}</small>
+        </div>
+      `).join('')}
+      
+      ${data.events.filter(event => event.time === data.labels[index]).length === 0 ? 
+        '<p style="text-align:center; color:#999; padding:20px;">No events recorded during this period</p>' : ''}
+    </div>
+  `;
+}
+
+// 3. AI Auto-Summary
+function generateAISummary(equipmentId) {
+  const eq = equipment.find(e => e.id === equipmentId);
+  const liveData = liveEquipmentData[equipmentId];
+  
+  if (!eq || !liveData) return "No data available for this equipment.";
+  
+  const summaries = {
+    chiller: `This water-cooled chiller is operating at ${eq.health}% health, consuming ${liveData.power} with ${liveData.efficiency} efficiency. The system is maintaining optimal temperature levels with no significant deviations.`,
+    boiler: `The hot water boiler is running at ${eq.health}% health, using ${liveData.power} with ${liveData.efficiency} combustion efficiency. Temperature controls are stable and within normal operating parameters.`,
+    hvac: `This air handling unit has ${eq.health}% health score, drawing ${liveData.power} while delivering ${liveData.airflow}. The system shows ${liveData.efficiency} operational efficiency with proper airflow distribution.`,
+    vav1: `VAV box on floor 1 is operating normally at ${eq.health}% health, using ${liveData.power}. It's maintaining zone temperature at ${liveData.temp} with ${liveData.airflow} airflow.`,
+    vav2: `Second floor VAV unit shows ${eq.health}% health, consuming ${liveData.power}. Zone temperature is stable at ${liveData.temp} with proper ${liveData.airflow} airflow.`,
+    vav3: `Third floor VAV system has ${eq.health}% health rating, using ${liveData.power}. It's maintaining ${liveData.temp} zone temperature with ${liveData.airflow} airflow.`,
+    vav4: `Fourth floor VAV unit operates at ${eq.health}% health, drawing ${liveData.power}. Zone temperature is ${liveData.temp} with ${liveData.airflow} airflow.`,
+    elec: `Electrical distribution panel shows ${eq.health}% health with ${liveData.load} total load at ${liveData.voltage}. All circuits are operational with proper power distribution.`,
+    expTank: `Boiler expansion tank is at ${eq.health}% health, maintaining ${liveData.pressure} pressure and ${liveData.temp} temperature. System level is ${liveData.level}.`,
+    hotPump: `Hot water pump operates at ${eq.health}% health, using ${liveData.power}. It's maintaining ${liveData.flow} flow at ${liveData.pressure} pressure.`,
+    coldPump: `Cold water pump shows ${eq.health}% health, consuming ${liveData.power}. It's delivering ${liveData.flow} flow at ${liveData.pressure} pressure.`,
+    sprinklerPump: `Sprinkler booster pump is in ${liveData.status.toLowerCase()} mode with ${eq.health}% health. System pressure is ${liveData.pressure} with ${liveData.flow} flow.`
+  };
+  
+  return summaries[equipmentId] || `This ${eq.type} equipment is operating at ${eq.health}% health. ${liveData.status} status with ${liveData.power} consumption.`;
+}
+
+// 4. Predictive Failure Engine
+function calculateFailureProbability(equipmentId) {
+  const eq = equipment.find(e => e.id === equipmentId);
+  if (!eq) return { probability: 0, remainingLife: 100 };
+  
+  // Mock calculation based on health score and equipment type
+  let baseProbability = (100 - eq.health) / 5; // 5% probability per health point below 100
+  
+  // Adjust based on equipment type
+  const typeFactors = {
+    chiller: 1.2,
+    boiler: 1.5,
+    hvac: 1.0,
+    vav: 0.8,
+    electrical: 0.5,
+    expansionTank: 0.7,
+    hotWaterPump: 1.1,
+    coldWaterPump: 1.1,
+    sprinklerPump: 0.9
+  };
+  
+  baseProbability *= typeFactors[eq.type] || 1.0;
+  
+  // Add some randomness for demo purposes
+  baseProbability += (Math.random() * 5 - 2.5);
+  
+  const probability = Math.max(0, Math.min(95, baseProbability));
+  const remainingLife = Math.max(5, 100 - (probability * 1.2));
+  
+  return { probability, remainingLife };
+}
+
+// 5. Multi-Layer Map Switching
+function toggleLayerControls() {
+  const controls = document.getElementById('layerControls');
+  controls.style.display = controls.style.display === 'none' ? 'block' : 'none';
+}
+
+function toggleLayer(layer) {
+  const overlay = document.getElementById(layer + 'Overlay');
+  const btn = event.target;
+  
+  if (overlay.style.display === 'none') {
+    overlay.style.display = 'block';
+    btn.classList.add('active');
+  } else {
+    overlay.style.display = 'none';
+    btn.classList.remove('active');
+  }
+}
+
+// 6. AI Auto-Troubleshoot Mode
+function troubleshootEquipment(equipmentId) {
+  const eq = equipment.find(e => e.id === equipmentId);
+  const liveData = liveEquipmentData[equipmentId];
+  
+  if (!eq || !liveData) return "No troubleshooting data available.";
+  
+  const issues = {
+    chiller: [
+      { probability: 15, issue: "Condenser fouling", impact: "High", solution: "Schedule tube cleaning", urgency: "Medium" },
+      { probability: 8, issue: "Refrigerant leak", impact: "Critical", solution: "Immediate inspection required", urgency: "High" }
+    ],
+    boiler: [
+      { probability: 12, issue: "Combustion inefficiency", impact: "Medium", solution: "Adjust air-fuel ratio", urgency: "Low" },
+      { probability: 5, issue: "Pressure relief valve", impact: "High", solution: "Test and replace if needed", urgency: "Medium" }
+    ],
+    hvac: [
+      { probability: 25, issue: "Filter restriction", impact: "Medium", solution: "Replace filters immediately", urgency: "High" },
+      { probability: 10, issue: "Belt wear", impact: "Medium", solution: "Inspect and replace belts", urgency: "Medium" }
+    ],
+    sprinklerPump: [
+      { probability: 30, issue: "Standby mode", impact: "Low", solution: "Verify system requirements", urgency: "Low" },
+      { probability: 5, issue: "Pressure loss", impact: "Critical", solution: "Immediate inspection", urgency: "High" }
+    ]
+  };
+  
+  const eqIssues = issues[equipmentId] || [
+    { probability: 5, issue: "General maintenance", impact: "Low", solution: "Routine inspection", urgency: "Low" }
+  ];
+  
+  let html = `<h4 style="margin:15px 0 10px; color:#667eea;">Troubleshooting Analysis for ${eq.name}</h4>`;
+  
+  eqIssues.forEach(issue => {
+    html += `
+      <div class="alarm-item ${issue.urgency === 'High' ? 'warning' : ''}" style="margin:10px 0;">
+        <strong>${issue.issue} (${issue.probability}% probability)</strong><br>
+        <small>Impact: ${issue.impact} | Solution: ${issue.solution}</small>
+      </div>
+    `;
+  });
+  
+  return html;
+}
+
+// 7. Live Heat-Map Mode
+function toggleHeatMap() {
+  const overlay = document.getElementById('heatMapOverlay');
+  const btn = event.target;
+  
+  if (overlay.style.display === 'none') {
+    overlay.style.display = 'block';
+    btn.classList.add('active');
+    renderHeatMap();
+  } else {
+    overlay.style.display = 'none';
+    btn.classList.remove('active');
+  }
+}
+
+function renderHeatMap() {
+  const canvas = document.getElementById('heatMapOverlay');
+  const ctx = canvas.getContext('2d');
+  const img = document.getElementById('stadiumImg');
+  
+  canvas.width = img.clientWidth;
+  canvas.height = img.clientHeight;
+  
+  // Clear canvas
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  
+  // Create gradient for heat map
+  const gradient = ctx.createRadialGradient(
+    canvas.width / 2, canvas.height / 2, 0,
+    canvas.width / 2, canvas.height / 2, Math.max(canvas.width, canvas.height) / 2
+  );
+  
+  gradient.addColorStop(0, 'rgba(255, 0, 0, 0.7)');
+  gradient.addColorStop(0.5, 'rgba(255, 255, 0, 0.5)');
+  gradient.addColorStop(1, 'rgba(0, 255, 0, 0.3)');
+  
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  
+  // Add equipment-specific heat spots
+  equipment.forEach(eq => {
+    const x = (eq.centerX / 100) * canvas.width;
+    const y = (eq.centerY / 100) * canvas.height;
+    const radius = 30 + (100 - eq.health); // Larger radius for lower health
+    
+    const spotGradient = ctx.createRadialGradient(x, y, 0, x, y, radius);
+    
+    // Color based on health score
+    if (eq.health >= 90) {
+      spotGradient.addColorStop(0, 'rgba(0, 255, 0, 0.8)');
+      spotGradient.addColorStop(1, 'rgba(0, 255, 0, 0)');
+    } else if (eq.health >= 80) {
+      spotGradient.addColorStop(0, 'rgba(255, 255, 0, 0.8)');
+      spotGradient.addColorStop(1, 'rgba(255, 255, 0, 0)');
+    } else {
+      spotGradient.addColorStop(0, 'rgba(255, 0, 0, 0.8)');
+      spotGradient.addColorStop(1, 'rgba(255, 0, 0, 0)');
+    }
+    
+    ctx.fillStyle = spotGradient;
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, Math.PI * 2);
+    ctx.fill();
+  });
+}
+
+// 8. Workforce Management Integration
+function toggleWorkforcePanel() {
+  const panel = document.getElementById('workforcePanel');
+  panel.classList.toggle('open');
+}
+
+// 9. Equipment Dependency Graph
+function toggleDependencyGraph() {
+  const panel = document.getElementById('dependencyGraphPanel');
+  panel.classList.toggle('open');
+  if (panel.classList.contains('open')) {
+    renderDependencyGraph();
+  }
+}
+
+function renderDependencyGraph() {
+  const container = document.getElementById('dependencyGraph');
+  
+  // Simple dependency visualization
+  const dependencies = {
+    "Chiller CH-01": ["Cold Water Pump", "AHU-01"],
+    "Boiler B-01": ["Hot Water Pump", "Expansion Tank"],
+    "AHU-01": ["VAV-101", "VAV-201", "VAV-301", "VAV-401"],
+    "Electrical Panel": ["All Equipment"]
+  };
+  
+  let html = '<div style="display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: center;">';
+  
+  Object.keys(dependencies).forEach(parent => {
+    html += `<div style="margin: 10px 0; text-align: center;">`;
+    html += `<div style="background: #667eea; color: white; padding: 8px 16px; border-radius: 20px; display: inline-block; margin-bottom: 5px;">${parent}</div>`;
+    html += `<div style="display: flex; justify-content: center; gap: 10px;">`;
+    
+    dependencies[parent].forEach(child => {
+      html += `<div style="background: #06d6a0; color: white; padding: 5px 12px; border-radius: 15px; font-size: 12px;">${child}</div>`;
+    });
+    
+    html += `</div></div>`;
+  });
+  
+  html += '</div>';
+  container.innerHTML = html;
+}
+
+// 10. Smart Report Builder
+function toggleSmartReportBuilder() {
+  const panel = document.getElementById('smartReportPanel');
+  panel.classList.toggle('open');
+  if (panel.classList.contains('open')) {
+    populateReportEquipmentSelect();
+  }
+}
+
+function populateReportEquipmentSelect() {
+  const container = document.getElementById('reportEquipmentSelect');
+  let html = '';
+  
+  equipment.forEach(eq => {
+    html += `
+      <div class="multi-select-option" onclick="toggleEquipmentSelection(this, '${eq.id}')">
+        ${eq.name}
+      </div>
+    `;
+  });
+  
+  container.innerHTML = html;
+}
+
+function toggleEquipmentSelection(element, equipmentId) {
+  element.classList.toggle('selected');
+}
+
+function selectAllEquipment() {
+  document.querySelectorAll('#reportEquipmentSelect .multi-select-option').forEach(option => {
+    option.classList.add('selected');
+  });
+}
+
+function clearEquipmentSelection() {
+  document.querySelectorAll('#reportEquipmentSelect .multi-select-option').forEach(option => {
+    option.classList.remove('selected');
+  });
+}
+
+function toggleReportOption(element) {
+  element.classList.toggle('selected');
+}
+
+function generateSmartReport(format = 'pdf') {
+  const selectedOptions = document.querySelectorAll('.report-option.selected');
+  const selectedEquipment = document.querySelectorAll('#reportEquipmentSelect .multi-select-option.selected');
+  
+  if (selectedOptions.length === 0) {
+    alert('Please select at least one report component');
+    return;
+  }
+  
+  if (selectedEquipment.length === 0) {
+    alert('Please select at least one equipment');
+    return;
+  }
+  
+  const components = Array.from(selectedOptions).map(opt => opt.textContent).join(', ');
+  const equipmentNames = Array.from(selectedEquipment).map(opt => opt.textContent).join(', ');
+  
+  alert(`Generating ${format.toUpperCase()} report with: ${components}\n\nFor equipment: ${equipmentNames}`);
+  
+  // In a real implementation, this would generate an actual report
+  if (format === 'pdf') {
+    exportToPDF();
+  }
+}
+
+// 11. Event Simulation Mode
+function toggleEventSimulation() {
+  const panel = document.getElementById('eventSimulationPanel');
+  panel.classList.toggle('open');
+  if (panel.classList.contains('open')) {
+    populateSimulationEquipmentSelect();
+    updateSimulationParameters();
+  }
+}
+
+function populateSimulationEquipmentSelect() {
+  const select = document.getElementById('simulationEquipment');
+  let html = '<option value="">Select Equipment</option>';
+  
+  equipment.forEach(eq => {
+    html += `<option value="${eq.id}">${eq.name}</option>`;
+  });
+  
+  select.innerHTML = html;
+}
+
+function updateSimulationParameters() {
+  const equipmentId = document.getElementById('simulationEquipment').value;
+  const container = document.getElementById('simulationParameters');
+  
+  if (!equipmentId) {
+    container.innerHTML = '<p style="text-align:center; color:#999; padding:20px;">Please select equipment to see simulation parameters</p>';
+    return;
+  }
+  
+  const params = simulationParameters[equipmentId] || [];
+  
+  let html = '';
+  params.forEach((param, index) => {
+    html += `
+      <div class="simulation-param">
+        <label>${param.name}</label>
+        <input type="range" min="${param.min}" max="${param.max}" value="${param.value}" 
+               class="simulation-slider" id="param${index}" 
+               oninput="document.getElementById('value${index}').textContent = this.value + '${param.unit}'">
+        <div class="simulation-value" id="value${index}">${param.value}${param.unit}</div>
+      </div>
+    `;
+  });
+  
+  container.innerHTML = html;
+}
+
+function runSimulation() {
+  const equipmentId = document.getElementById('simulationEquipment').value;
+  const resultsDiv = document.getElementById('simulationResults');
+  const contentDiv = document.getElementById('simulationResultsContent');
+  
+  if (!equipmentId) {
+    alert('Please select equipment to run simulation');
+    return;
+  }
+  
+  const eq = equipment.find(e => e.id === equipmentId);
+  const params = simulationParameters[equipmentId] || [];
+  
+  // Get current parameter values
+  const currentValues = params.map((param, index) => {
+    return document.getElementById(`param${index}`).value;
+  });
+  
+  // Calculate simulation results based on parameter changes
+  const baseHealth = eq.health;
+  const basePower = parseInt(liveEquipmentData[equipmentId].power);
+  
+  // Simple simulation logic - in a real implementation this would be more complex
+  let healthImpact = 0;
+  let powerImpact = 0;
+  
+  params.forEach((param, index) => {
+    const deviation = Math.abs(currentValues[index] - param.value) / (param.max - param.min) * 100;
+    healthImpact += deviation * 0.1; // 0.1% health impact per 1% deviation
+    powerImpact += deviation * 0.05; // 0.05% power impact per 1% deviation
+  });
+  
+  const simulatedHealth = Math.max(0, baseHealth - healthImpact);
+  const simulatedPower = basePower * (1 + powerImpact / 100);
+  
+  let html = `
+    <h3 style="color:#667eea; margin-bottom:15px;">Simulation Results for ${eq.name}</h3>
+    
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom:20px;">
+      <div style="text-align:center; padding:15px; background:rgba(102, 126, 234, 0.05); border-radius:8px;">
+        <div style="font-size:0.9rem; color:#666;">Current Health</div>
+        <div style="font-size:1.8rem; font-weight:800; color:#667eea;">${baseHealth}%</div>
+      </div>
+      <div style="text-align:center; padding:15px; background:rgba(102, 126, 234, 0.05); border-radius:8px;">
+        <div style="font-size:0.9rem; color:#666;">Simulated Health</div>
+        <div style="font-size:1.8rem; font-weight:800; color:${simulatedHealth >= 80 ? '#06d6a0' : simulatedHealth >= 60 ? '#f59e0b' : '#ef4444'};">${simulatedHealth.toFixed(1)}%</div>
+      </div>
+      <div style="text-align:center; padding:15px; background:rgba(102, 126, 234, 0.05); border-radius:8px;">
+        <div style="font-size:0.9rem; color:#666;">Current Power</div>
+        <div style="font-size:1.8rem; font-weight:800; color:#667eea;">${basePower} kW</div>
+      </div>
+      <div style="text-align:center; padding:15px; background:rgba(102, 126, 234, 0.05); border-radius:8px;">
+        <div style="font-size:0.9rem; color:#666;">Simulated Power</div>
+        <div style="font-size:1.8rem; font-weight:800; color:${powerImpact <= 5 ? '#06d6a0' : powerImpact <= 15 ? '#f59e0b' : '#ef4444'};">${simulatedPower.toFixed(0)} kW</div>
+      </div>
+    </div>
+    
+    <div style="margin-top:20px; padding:15px; background:rgba(102, 126, 234, 0.05); border-radius:8px;">
+      <strong>Simulation Analysis:</strong>
+      <ul style="margin:10px 0; padding-left:20px;">
+        <li>Health impact: ${healthImpact > 0 ? '-' : '+'}${Math.abs(healthImpact).toFixed(1)}%</li>
+        <li>Power consumption: ${powerImpact > 0 ? '+' : '-'}${Math.abs(powerImpact).toFixed(1)}%</li>
+        <li>Efficiency change: ${(healthImpact * -0.5).toFixed(1)}%</li>
+      </ul>
+    </div>
+    
+    <div style="margin-top:20px; padding:15px; background:rgba(102, 126, 234, 0.05); border-radius:8px;">
+      <strong>Recommendations:</strong>
+      <ul style="margin:10px 0; padding-left:20px;">
+        <li>${healthImpact > 5 ? 'Consider adjusting parameters to reduce health impact' : 'Current parameters are within acceptable range'}</li>
+        <li>${powerImpact > 10 ? 'Optimize settings to reduce energy consumption' : 'Power consumption is well managed'}</li>
+        <li>Monitor equipment performance for any deviations</li>
+      </ul>
+    </div>
+  `;
+  
+  contentDiv.innerHTML = html;
+  resultsDiv.style.display = 'block';
+}
+
+// 12. QR Code Generator
+function generateQRCode(equipmentId) {
+  const eq = equipment.find(e => e.id === equipmentId);
+  if (!eq) return;
+  
+  // In a real implementation, this would generate an actual QR code
+  // For this demo, we'll create a mock QR code display
+  
+  const qrContent = `https://bms.stadium.com/equipment/${equipmentId}`;
+  
+  let html = `
+    <div style="text-align:center; margin:15px 0;">
+      <h4 style="color:#667eea; margin-bottom:10px;">QR Code for ${eq.name}</h4>
+      <div class="qr-code">
+        <div style="text-align:center; color:#666; font-size:12px;">
+          <div style="margin-bottom:10px;">Scan to view equipment details</div>
+          <div style="font-family:monospace; background:#f5f5f5; padding:5px; border-radius:4px;">${equipmentId}</div>
+        </div>
+      </div>
+      <div style="margin-top:10px; font-size:12px; color:#666;">
+        URL: ${qrContent}
+      </div>
+    </div>
+  `;
+  
+  return html;
+}
+
+// 13. Voice Control Mode
+function toggleVoiceControl() {
+  const btn = document.getElementById('voiceControlBtn');
+  
+  if (!voiceControlActive) {
+    startVoiceControl();
+    btn.classList.add('listening');
+    btn.innerHTML = '<i class="fas fa-stop"></i>';
+    voiceControlActive = true;
+  } else {
+    stopVoiceControl();
+    btn.classList.remove('listening');
+    btn.innerHTML = '<i class="fas fa-microphone"></i>';
+    voiceControlActive = false;
+  }
+}
+
+function startVoiceControl() {
+  // Check if browser supports speech recognition
+  if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+    alert('Your browser does not support speech recognition. Please use Chrome or Edge.');
+    return;
+  }
+  
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  recognition = new SpeechRecognition();
+  
+  recognition.continuous = false;
+  recognition.interimResults = false;
+  recognition.lang = 'en-US';
+  
+  recognition.onstart = function() {
+    console.log('Voice recognition started. Speak now.');
+  };
+  
+  recognition.onresult = function(event) {
+    const transcript = event.results[0][0].transcript.toLowerCase();
+    console.log('Voice command:', transcript);
+    
+    processVoiceCommand(transcript);
+  };
+  
+  recognition.onerror = function(event) {
+    console.error('Speech recognition error', event.error);
+  };
+  
+  recognition.onend = function() {
+    if (voiceControlActive) {
+      // Restart recognition if still active
+      setTimeout(() => {
+        if (voiceControlActive) {
+          recognition.start();
+        }
+      }, 100);
+    }
+  };
+  
+  recognition.start();
+}
+
+function stopVoiceControl() {
+  if (recognition) {
+    recognition.stop();
+  }
+}
+
+function processVoiceCommand(command) {
+  // Process various voice commands
+  if (command.includes('show') || command.includes('display')) {
+    if (command.includes('all equipment') || command.includes('everything')) {
+      filterEquipment('all');
+    } else if (command.includes('hvac')) {
+      filterEquipment('hvac');
+    } else if (command.includes('electrical')) {
+      filterEquipment('electrical');
+    } else if (command.includes('pumps')) {
+      filterEquipment('pump');
+    } else if (command.includes('favorites')) {
+      filterEquipment('favorite');
+    }
+  } else if (command.includes('open') || command.includes('show')) {
+    if (command.includes('ai chat') || command.includes('assistant')) {
+      toggleAIChat();
+    } else if (command.includes('dashboard') || command.includes('overview')) {
+      toggleOverviewDashboard();
+    } else if (command.includes('timeline') || command.includes('history')) {
+      toggleTimelinePanel();
+    } else if (command.includes('maintenance')) {
+      toggleMaintenanceSchedule();
+    }
+  } else if (command.includes('night mode') || command.includes('dark mode')) {
+    setNightMode();
+  } else if (command.includes('day mode') || command.includes('light mode')) {
+    setDayMode();
+  } else if (command.includes('help') || command.includes('what can you do')) {
+    addChatMessage('bot', `I can help you with:\n\n- Showing different equipment categories\n- Opening various dashboards and panels\n- Switching between day and night modes\n- And much more!\n\nTry saying "show HVAC equipment" or "open maintenance schedule"`);
+  } else {
+    addChatMessage('bot', `I heard: "${command}"\n\nI can help you navigate the dashboard. Try saying "show all equipment" or "open AI chat".`);
+  }
+}
+
+// 14. Dark Mode Auto-Timer
+function toggleAutoMode() {
+  autoModeEnabled = !autoModeEnabled;
+  const btn = event.target;
+  
+  if (autoModeEnabled) {
+    btn.style.background = 'linear-gradient(135deg, #10b981, #059669)';
+    btn.innerHTML = '<i class="fas fa-robot"></i> Auto: ON';
+    
+    // Check current time and set mode accordingly
+    const now = new Date();
+    const hour = now.getHours();
+    
+    if (hour >= 18 || hour < 6) {
+      setNightMode();
+    } else {
+      setDayMode();
+    }
+    
+    // Set up interval to check time every minute
+    if (window.autoModeInterval) {
+      clearInterval(window.autoModeInterval);
+    }
+    
+    window.autoModeInterval = setInterval(() => {
+      if (autoModeEnabled) {
+        const now = new Date();
+        const hour = now.getHours();
+        
+        if (hour >= 18 || hour < 6) {
+          if (currentMode !== 'night') setNightMode();
+        } else {
+          if (currentMode !== 'day') setDayMode();
+        }
+      }
+    }, 60000); // Check every minute
+    
+    alert('Auto mode enabled! The system will automatically switch between day and night modes based on time of day.');
+  } else {
+    btn.style.background = 'linear-gradient(135deg, #6366f1, #4f46e5)';
+    btn.innerHTML = '<i class="fas fa-robot"></i> Auto Mode';
+    
+    if (window.autoModeInterval) {
+      clearInterval(window.autoModeInterval);
+    }
+    
+    alert('Auto mode disabled.');
+  }
+}
+
+// 15. Embedded SOPs & Safety Procedures
+function loadDocumentation(equipmentId) {
+  const eq = equipment.find(e => e.id === equipmentId);
+  if (!eq) return "No documentation available.";
+  
+  const documentation = {
+    chiller: {
+      sop: "Chiller Standard Operating Procedure",
+      safety: "High pressure and electrical safety protocols",
+      maintenance: "Quarterly tube cleaning, annual inspection",
+      troubleshooting: "Check condenser approach, refrigerant levels"
+    },
+    boiler: {
+      sop: "Boiler Operation and Safety Procedures",
+      safety: "High temperature and pressure safety",
+      maintenance: "Annual combustion analysis, monthly safety checks",
+      troubleshooting: "Verify fuel supply, check pressure relief valve"
+    },
+    hvac: {
+      sop: "AHU Operation and Maintenance",
+      safety: "Lockout/tagout procedures for fan maintenance",
+      maintenance: "Filter replacement every 3 months, belt inspection",
+      troubleshooting: "Check filters, belts, and motor operation"
+    },
+    electrical: {
+      sop: "Electrical Safety and Operation",
+      safety: "Arc flash protection, proper PPE requirements",
+      maintenance: "Annual infrared inspection, quarterly cleaning",
+      troubleshooting: "Verify voltage, check connections"
+    }
+  };
+  
+  const docs = documentation[eq.type] || {
+    sop: "Standard Operating Procedure",
+    safety: "General safety protocols apply",
+    maintenance: "Regular inspection and maintenance required",
+    troubleshooting: "Consult manufacturer documentation"
+  };
+  
+  let html = `
+    <div class="documentation-section">
+      <h4 style="color:#667eea; margin-bottom:10px;">Documentation for ${eq.name}</h4>
+      
+      <div class="documentation-item" onclick="toggleDocumentation('sop')">
+        <strong>Standard Operating Procedure</strong>
+        <div style="font-size:0.85rem; color:#666;">${docs.sop}</div>
+      </div>
+      
+      <div class="documentation-item" onclick="toggleDocumentation('safety')">
+        <strong>Safety Procedures</strong>
+        <div style="font-size:0.85rem; color:#666;">${docs.safety}</div>
+      </div>
+      
+      <div class="documentation-item" onclick="toggleDocumentation('maintenance')">
+        <strong>Maintenance Schedule</strong>
+        <div style="font-size:0.85rem; color:#666;">${docs.maintenance}</div>
+      </div>
+      
+      <div class="documentation-item" onclick="toggleDocumentation('troubleshooting')">
+        <strong>Troubleshooting Guide</strong>
+        <div style="font-size:0.85rem; color:#666;">${docs.troubleshooting}</div>
+      </div>
+    </div>
+    
+    <div id="pdfViewerContainer" style="display:none; margin-top:15px;">
+      <iframe class="pdf-viewer" id="pdfViewer" src="about:blank"></iframe>
+    </div>
+  `;
+  
+  return html;
+}
+
+function toggleDocumentation(type) {
+  const container = document.getElementById('pdfViewerContainer');
+  const viewer = document.getElementById('pdfViewer');
+  
+  // In a real implementation, this would load actual PDFs
+  // For this demo, we'll show a placeholder
+  viewer.src = "about:blank";
+  viewer.onload = function() {
+    viewer.contentDocument.body.innerHTML = `
+      <div style="padding:20px; text-align:center;">
+        <h3>Documentation Preview</h3>
+        <p>This would display the actual ${type} documentation PDF.</p>
+        <p>In a real implementation, this would be loaded from your document management system.</p>
+      </div>
+    `;
+  };
+  
+  container.style.display = container.style.display === 'none' ? 'block' : 'none';
+}
+
+// ==================== EXISTING FUNCTIONS ====================
+
+// Get equipment category
+function getEquipmentCategory(type) {
+  if (['ahu', 'chiller', 'boiler', 'vav'].includes(type)) return 'hvac';
+  if (type === 'electrical') return 'electrical';
+  if (['hotWaterPump', 'coldWaterPump', 'sprinklerPump'].includes(type)) return 'pump';
+  return 'other';
+}
+
+// Filter Equipment
+function filterEquipment(filter) {
+  currentFilter = filter;
+  
+  document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+  event.target.classList.add('active');
+  
+  const buttons = document.querySelectorAll('.equip-btn');
+  
+  buttons.forEach(btn => {
+    const eq = equipment.find(e => e.id === btn.dataset.id);
+    if (!eq) return;
+    
+    if (filter === 'all') {
+      btn.style.display = 'block';
+    } else if (filter === 'favorite') {
+      btn.style.display = favorites.includes(eq.id) ? 'block' : 'none';
+    } else {
+      const category = getEquipmentCategory(eq.type);
+      btn.style.display = category === filter ? 'block' : 'none';
+    }
+  });
+}
+
+// Toggle Favorite
+function toggleFavorite(equipmentId, event) {
+  event.stopPropagation();
+  
+  const index = favorites.indexOf(equipmentId);
+  if (index > -1) {
+    favorites.splice(index, 1);
+  } else {
+    favorites.push(equipmentId);
+  }
+  
+  localStorage.setItem('equipmentFavorites', JSON.stringify(favorites));
+  
+  const btn = event.target;
+  btn.classList.toggle('favorited');
+  btn.textContent = favorites.includes(equipmentId) ? '⭐' : '☆';
+}
+
+// Alarm Panel
+function toggleAlarmPanel() {
+  const panel = document.getElementById('alarmPanel');
+  panel.style.display = panel.style.display === 'none' || !panel.style.display ? 'block' : 'none';
+}
+
+// Comparison Mode
+function toggleComparisonMode() {
+  comparisonMode = !comparisonMode;
+  const panel = document.getElementById('comparisonPanel');
+  
+  if (comparisonMode) {
+    panel.classList.add('open');
+    comparisonItems = [];
+    updateComparisonPanel();
+  } else {
+    panel.classList.remove('open');
+    comparisonItems = [];
+  }
+}
+
+function addToComparison(eq) {
+  if (!comparisonMode) return;
+  
+  if (comparisonItems.find(item => item.id === eq.id)) {
+    comparisonItems = comparisonItems.filter(item => item.id !== eq.id);
+  } else {
+    if (comparisonItems.length < 3) {
+      comparisonItems.push(eq);
+    } else {
+      alert('Maximum 3 items can be compared at once!');
+      return;
+    }
+  }
+  
+  updateComparisonPanel();
+}
+
+function updateComparisonPanel() {
+  const content = document.getElementById('comparisonContent');
+  
+  if (comparisonItems.length === 0) {
+    content.innerHTML = '<p style="text-align:center; color:#999; padding:40px;">No equipment selected for comparison</p>';
+    return;
+  }
+  
+  let html = '';
+  comparisonItems.forEach(eq => {
+    html += `
+      <div class="comparison-card">
+        <h4 style="color:#667eea; margin:0 0 10px;">${eq.name}</h4>
+        <p style="margin:5px 0;"><strong>Type:</strong> ${eq.type.toUpperCase()}</p>
+        <p style="margin:5px 0;"><strong>Health:</strong> ${eq.health}%</p>
+        <p style="margin:5px 0;"><strong>Status:</strong> <span style="color:#06d6a0;">Operational</span></p>
+        <button onclick="removeFromComparison('${eq.id}')" style="margin-top:10px; padding:6px 12px; background:#ef4444; color:white; border:none; border-radius:6px; cursor:pointer;">Remove</button>
+      </div>
+    `;
+  });
+  
+  content.innerHTML = html;
+}
+
+function removeFromComparison(equipmentId) {
+  comparisonItems = comparisonItems.filter(item => item.id !== equipmentId);
+  updateComparisonPanel();
+}
+
+// Create Health Score Display
+function createHealthScore(health) {
+  return `
+    <div class="health-score">
+      <div class="health-circle" style="--health: ${health}%">
+        <div class="health-circle-inner">
+          ${health}%
+        </div>
+      </div>
+      <div>
+        <strong style="display:block;">Health Score</strong>
+        <small style="color:#06d6a0;">${health >= 90 ? 'Excellent' : health >= 80 ? 'Good' : 'Fair'}</small>
+      </div>
+    </div>
+  `;
+}
+
+// Update Quick Stats
+function updateQuickStats() {
+  const currentPower = parseInt(document.getElementById('totalPowerStat').textContent);
+  const variation = Math.floor(Math.random() * 20) - 10;
+  document.getElementById('totalPowerStat').textContent = Math.max(1000, currentPower + variation);
+}
+
+// Search functionality
+document.addEventListener('DOMContentLoaded', function() {
+  document.getElementById('equipmentSearch').addEventListener('input', function(e) {
+    searchEquipment(e.target.value);
+  });
+});
+
+function searchEquipment(query) {
+  const resultsDiv = document.getElementById('searchResults');
+  
+  if (!query.trim()) {
+    resultsDiv.style.display = 'none';
+    return;
+  }
+  
+  const results = equipment.filter(eq => 
+    eq.name.toLowerCase().includes(query.toLowerCase()) || 
+    eq.type.toLowerCase().includes(query.toLowerCase())
+  );
+  
+  if (results.length === 0) {
+    resultsDiv.innerHTML = '<p style="text-align:center; color:#999; padding:10px;">No equipment found</p>';
+    resultsDiv.style.display = 'block';
+    return;
+  }
+  
+  let html = '';
+  results.forEach(eq => {
+    html += `
+      <div class="search-result-item" onclick="openEquipmentPanel('${eq.id}')">
+        <strong style="color:#667eea;">${eq.name}</strong><br>
+        <span style="color:#666; font-size:0.85rem;">${eq.type.toUpperCase()}</span>
+      </div>`;
+  });
+  
+  resultsDiv.innerHTML = html;
+  resultsDiv.style.display = 'block';
+}
+
+function clearSearch() {
+  document.getElementById('equipmentSearch').value = '';
+  document.getElementById('searchResults').style.display = 'none';
+}
+
+function openEquipmentPanel(equipmentId) {
+  const btn = document.querySelector(`.equip-btn[data-id="${equipmentId}"]`);
+  if (btn) {
+    btn.click();
+    clearSearch();
+  }
+}
+
+// Overview Dashboard
+function toggleOverviewDashboard() {
+  const dashboard = document.getElementById('overviewDashboard');
+  dashboard.classList.toggle('open');
+  if (dashboard.classList.contains('open')) {
+    generateOverviewDashboard();
+  }
+}
+
+function generateOverviewDashboard() {
+  const content = document.getElementById('overviewContent');
+  
+  const totalEquipment = equipment.length;
+  const activeEquipment = 12;
+  const totalPower = 1024;
+  const efficiency = 92.5;
+  
+  let html = `
+    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-bottom: 30px;">
+      <div class="dashboard-widget">
+        <div class="widget-header">
+          <div class="widget-title">Total Equipment</div>
+        </div>
+        <div style="text-align: center; padding: 20px;">
+          <div style="font-size: 2.5rem; font-weight: 800; color: #667eea;">${totalEquipment}</div>
+        </div>
+      </div>
+      <div class="dashboard-widget">
+        <div class="widget-header">
+          <div class="widget-title">Active Systems</div>
+        </div>
+        <div style="text-align: center; padding: 20px;">
+          <div style="font-size: 2.5rem; font-weight: 800; color: #06d6a0;">${activeEquipment}</div>
+        </div>
+      </div>
+      <div class="dashboard-widget">
+        <div class="widget-header">
+          <div class="widget-title">Total Power (kW)</div>
+        </div>
+        <div style="text-align: center; padding: 20px;">
+          <div style="font-size: 2.5rem; font-weight: 800; color: #f59e0b;">${totalPower}</div>
+        </div>
+      </div>
+      <div class="dashboard-widget">
+        <div class="widget-header">
+          <div class="widget-title">Avg Efficiency</div>
+        </div>
+        <div style="text-align: center; padding: 20px;">
+          <div style="font-size: 2.5rem; font-weight: 800; color: #10b981;">${efficiency}%</div>
+        </div>
+      </div>
+    </div>
+    
+    <h3 style="margin:30px 0 15px; color:#667eea; font-size:1.5rem;">Equipment Status</h3>
+  `;
+  
+  equipment.forEach(eq => {
+    const status = ['ahu', 'chiller', 'boiler', 'hotWaterPump', 'coldWaterPump'].includes(eq.type) ? 'ok' : 
+                   eq.type === 'sprinklerPump' ? 'warning' : 'ok';
+    const statusText = status === 'ok' ? 'Operational' : status === 'warning' ? 'Standby' : 'Offline';
+    
+    html += `
+      <div class="dashboard-widget" onclick="openEquipmentPanel('${eq.id}'); toggleOverviewDashboard();">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <h4 style="margin:0 0 5px; color:#667eea; font-size:1.1rem;">${eq.name}</h4>
+            <p style="margin:0; color:#666; font-size:0.9rem;">${eq.type.toUpperCase()}</p>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:0.95rem;"><span class="status-indicator status-${status}"></span>${statusText}</div>
+            <div style="font-size:0.85rem; color:#999; margin-top:5px;">Click for details</div>
+          </div>
+        </div>
+      </div>
+    `;
+  });
+  
+  content.innerHTML = html;
+}
+
+// Export to PDF
+function exportToPDF() {
+  const panelOpen = document.getElementById('panel').classList.contains('open');
+  
+  if (!panelOpen) {
+    alert('⚠️ Please open an equipment panel first to export its details to PDF.');
+    return;
+  }
+  
+  alert('📄 Generating PDF... This may take a few seconds.');
+  
+  const content = document.getElementById('content');
+  
+  html2canvas(content, {
+    scale: 2,
+    backgroundColor: '#ffffff',
+    logging: false
+  }).then(canvas => {
+    const imgData = canvas.toDataURL('image/png');
+    const pdf = new jspdf.jsPDF('p', 'mm', 'a4');
+    
+    const imgWidth = 190;
+    const pageHeight = 277;
+    const imgHeight = (canvas.height * imgWidth) / canvas.width;
+    let heightLeft = imgHeight;
+    let position = 10;
+    
+    pdf.addImage(imgData, 'PNG', 10, position, imgWidth, imgHeight);
+    heightLeft -= pageHeight;
+    
+    while (heightLeft >= 0) {
+      position = heightLeft - imgHeight + 10;
+      pdf.addPage();
+      pdf.addImage(imgData, 'PNG', 10, position, imgWidth, imgHeight);
+      heightLeft -= pageHeight;
+    }
+    
+    const filename = `equipment-report-${Date.now()}.pdf`;
+    pdf.save(filename);
+    
+    alert('✅ PDF downloaded successfully!');
+  }).catch(err => {
+    console.error('PDF generation error:', err);
+    alert('❌ Error generating PDF. Please try again.');
+  });
+}
+
+// Day/Night Mode
+function setDayMode() {
+    if (currentMode === 'day') return;
+    
+    if (currentMode === 'night') {
+        const video = document.getElementById('transitionVideo');
+        video.classList.add('show');
+        video.currentTime = 0;
+        video.play().catch(e => {
+            completeDayModeTransition();
+        });
+        video.onended = completeDayModeTransition;
+    } else {
+        completeDayModeTransition();
+    }
+}
+
+function completeDayModeTransition() {
+    document.getElementById('stadiumImg').src = "https://i.imgur.com/JGtNPgc.jpeg";
+    document.body.classList.remove('night-mode');
+    currentMode = 'day';
+    const video = document.getElementById('transitionVideo');
+    video.classList.remove('show');
+    setTimeout(init, 100);
+}
+
+function setNightMode() {
+    if (currentMode === 'night') return;
+    document.getElementById('stadiumImg').src = "https://i.imgur.com/Zcd9fc9.jpeg";
+    document.body.classList.add('night-mode');
+    currentMode = 'night';
+    setTimeout(init, 100);
+}
+
+function openPowerBI() {
+  window.open("https://app.powerbi.com/groups/me/reports/82f81888-3518-4e79-97dc-bdf303d6baf9/ReportSection?experience=power-bi", "_blank");
+}
+
+// ==================== EQUIPMENT PANEL FUNCTIONS ====================
+
+function createSection(title, icon, content, isOpen = false) {
+  return `<div class="section ${isOpen ? 'open' : ''}"><div class="section-header ${isOpen ? 'open' : ''}" onclick="toggleSection(this)"><span><i class="fas ${icon}"></i> ${title}</span><i class="fas fa-chevron-right"></i></div><div class="section-content">${content}</div></div>`;
+}
+
+function createSubSection(title, icon, data, isOpen = false) {
+  const rows = data.map(([label, value, status]) => `<tr><td>${label}</td><td><span class="value ${status}">${value}</span></td></tr>`).join('');
+  return `<div class="sub-section ${isOpen ? 'open' : ''}"><div class="sub-header ${isOpen ? 'open' : ''}" onclick="toggleSub(this)"><span><i class="fas ${icon}"></i> ${title}</span><i class="fas fa-chevron-right"></i></div><div class="sub-content"><table>${rows}</table></div></div>`;
+}
+
+function toggleSection(header) {
+  const section = header.parentElement;
+  section.classList.toggle('open');
+  header.classList.toggle('open');
+}
+
+function toggleSub(header) {
+  const section = header.parentElement;
+  section.classList.toggle('open');
+  header.classList.toggle('open');
+}
+
+// ==================== ADVANCED AI FUNCTIONS ====================
+
+function toggleAIChat() {
+  const popup = document.getElementById('aiChatPopup');
+  popup.classList.toggle('open');
+  if (popup.classList.contains('open')) {
+    setTimeout(() => {
+      document.getElementById('aiInput').focus();
+    }, 100);
+  }
+}
+
+function sendAIMessage() {
+  const input = document.getElementById('aiInput');
+  const message = input.value.trim();
+  if (!message) return;
+  
+  addChatMessage('user', message);
+  chatHistory.push({ role: 'user', content: message });
+  input.value = '';
+  
+  const complexity = analyzeQueryComplexity(message);
+  const typingIndicator = addTypingIndicator(complexity);
+  
+  const responseTime = complexity === 'simple' ? 1200 : 
+                       complexity === 'medium' ? 2500 : 
+                       complexity === 'complex' ? 4000 : 6000;
+  
+  setTimeout(() => {
+    typingIndicator.remove();
+    const response = generateAdvancedAIResponse(message);
+    addChatMessage('bot', response);
+    chatHistory.push({ role: 'assistant', content: response });
+  }, responseTime);
+}
+
+function addChatMessage(sender, message) {
+  const chatContainer = document.getElementById('aiChatMessages');
+  const messageDiv = document.createElement('div');
+  messageDiv.className = `ai-message ai-${sender}`;
+  
+  if (sender === 'user') {
+    messageDiv.innerHTML = `<strong>You:</strong> ${message}`;
+  } else {
+    messageDiv.innerHTML = `<strong>AI Assistant:</strong> ${message.replace(/\n/g, '<br>')}`;
+  }
+  
+  chatContainer.appendChild(messageDiv);
+  chatContainer.scrollTop = chatContainer.scrollHeight;
+}
+
+function addTypingIndicator(complexity = 'medium') {
+  const chatContainer = document.getElementById('aiChatMessages');
+  const typingDiv = document.createElement('div');
+  typingDiv.className = 'ai-message ai-bot ai-typing';
+  
+  const messages = {
+    simple: 'Processing your request...',
+    medium: 'Analyzing building data...',
+    complex: 'Running deep diagnostics...',
+    advanced: 'Performing predictive analysis...'
+  };
+  
+  typingDiv.innerHTML = `<strong>AI Assistant:</strong> ${messages[complexity] || messages.medium}`;
+  typingDiv.id = 'typing-indicator';
+  
+  chatContainer.appendChild(typingDiv);
+  chatContainer.scrollTop = chatContainer.scrollHeight;
+  return typingDiv;
+}
+
+function analyzeQueryComplexity(query) {
+  const lowerQ = query.toLowerCase();
+  
+  const advancedKeywords = ['predict', 'forecast', 'what if', 'scenario', 'optimize all', 'benchmark', 'trends', 'compare all'];
+  if (advancedKeywords.some(kw => lowerQ.includes(kw))) return 'advanced';
+  
+  const complexKeywords = ['analyze', 'efficiency', 'waste', 'savings', 'roi', 'calculate', 'diagnose', 'troubleshoot'];
+  if (complexKeywords.some(kw => lowerQ.includes(kw))) return 'complex';
+  
+  const mediumKeywords = ['how', 'why', 'explain', 'show', 'cost', 'performance'];
+  if (mediumKeywords.some(kw => lowerQ.includes(kw))) return 'medium';
+  
+  return 'simple';
+}
+
+function detectIntents(query) {
+  const lowerQ = query.toLowerCase();
+  const intents = [];
+  
+  if (lowerQ.includes('waste') || lowerQ.includes('inefficien')) intents.push('waste_detection');
+  if (lowerQ.includes('predict') || lowerQ.includes('forecast')) intents.push('prediction');
+  if (lowerQ.includes('save') || lowerQ.includes('saving') || lowerQ.includes('roi')) intents.push('savings_analysis');
+  if (lowerQ.includes('what if') || lowerQ.includes('scenario')) intents.push('scenario_analysis');
+  if (lowerQ.includes('benchmark') || lowerQ.includes('compare')) intents.push('benchmarking');
+  if (lowerQ.includes('maintenance') || lowerQ.includes('service')) intents.push('maintenance');
+  if (lowerQ.includes('trend') || lowerQ.includes('history') || lowerQ.includes('pattern')) intents.push('trend_analysis');
+  if (lowerQ.includes('priority') || lowerQ.includes('critical')) intents.push('prioritization');
+  
+  return intents.length > 0 ? intents : ['general_query'];
+}
+
+function generateAdvancedAIResponse(question) {
+  const lowerQ = question.toLowerCase();
+  const intents = detectIntents(question);
+  
+  conversationContext.lastTopics.push(intents[0]);
+  if (conversationContext.lastTopics.length > 5) conversationContext.lastTopics.shift();
+  
+  const mentionedEq = equipment.find(eq => 
+    lowerQ.includes(eq.name.toLowerCase()) || 
+    lowerQ.includes(eq.type.toLowerCase()) ||
+    lowerQ.includes(eq.id.toLowerCase())
+  );
+  
+  if (mentionedEq && !currentEquipment) {
+    currentEquipment = mentionedEq;
+    conversationContext.lastEquipment.push(mentionedEq.id);
+    return `Switching context to **${mentionedEq.name}**.\n\nHealth: ${mentionedEq.health}%\nStatus: Operational\n\nWhat would you like to know about this equipment?`;
+  }
+  
+  if (intents.includes('waste_detection')) {
+    return generateWasteAnalysis();
+  }
+  
+  if (intents.includes('prediction')) {
+    return generatePredictiveAnalysis();
+  }
+  
+  if (intents.includes('savings_analysis')) {
+    return generateROIAnalysis();
+  }
+  
+  if (intents.includes('scenario_analysis')) {
+    return generateScenarioAnalysis(lowerQ);
+  }
+  
+  if (intents.includes('benchmarking')) {
+    return generateBenchmarkAnalysis();
+  }
+  
+  if (intents.includes('trend_analysis')) {
+    return generateTrendAnalysis();
+  }
+  
+  if (intents.includes('prioritization')) {
+    return generateMaintenancePrioritization();
+  }
+  
+  if (currentEquipment) {
+    return generateEquipmentSpecificResponse(question, currentEquipment);
+  }
+  
+  return generateDefaultResponse();
+}
+
+// ==================== AI ANALYSIS FUNCTIONS ====================
+
+function generateWasteAnalysis() {
+  return `**🔍 ENERGY WASTE ANALYSIS**\n*Confidence Level: 92%*\n\n**Top 5 Energy Waste Hotspots:**\n\n**1️⃣ HVAC Over-Scheduling (CRITICAL - Priority: 95/100)**\n• Current Waste: 42 kW during unoccupied hours\n• Annual Cost Impact: $36,960\n• Root Cause: No occupancy-based setback\n• Quick Fix: Implement 4-hour setback → Save $31,000/year\n• Payback: Immediate (software change only)\n• Implementation: 2 days\n\n**2️⃣ AHU-01 Filter Restriction (WARNING - Priority: 88/100)**\n• Current Waste: 5.2 kW excess fan power\n• Annual Cost Impact: $4,570\n• Root Cause: Filters at 89% capacity\n• Solution: Replace filters NOW\n• Immediate Savings: $380/month\n• Filter Cost: $450 | Payback: 1.2 months\n\n**3️⃣ Chiller Suboptimal Loading (OPPORTUNITY - Priority: 82/100)**\n• Current Waste: 8.4 kW from non-ideal load\n• Annual Cost Impact: $7,380\n• Root Cause: Running at 78% (sweet spot: 75-85%)\n• Optimization: Adjust cooling tower setpoint -2°F\n• Expected Savings: $1,850/month (5% improvement)\n• Risk: LOW | Implementation: 1 day\n\n**4️⃣ Lighting Overrun (MEDIUM - Priority: 75/100)**\n• Current Waste: 18 kW unnecessary lighting\n• Annual Cost Impact: $15,800\n• Root Cause: No occupancy sensors\n• Solution: Install occupancy sensors + LED retrofit\n• Investment: $8,500 | Annual Savings: $19,200\n• Payback: 5.3 months | ROI: 226%\n\n**5️⃣ Simultaneous Heating/Cooling (LOW - Priority: 68/100)**\n• Current Waste: 3.2 kW on Floor 3\n• Annual Cost Impact: $2,810\n• Root Cause: Deadband too narrow (1°F)\n• Solution: Increase deadband to 3°F\n• Savings: $235/month\n• Implementation: Immediate (BAS adjustment)\n\n**📊 TOTAL WASTE QUANTIFIED:**\n• Combined Power Loss: 76.8 kW (7.5% of total load)\n• Annual Cost: $67,520\n• Potential Savings: $57,800/year (86% recoverable)\n• Carbon Impact: 340 tons CO₂/year\n\n**🎯 RECOMMENDED ACTION SEQUENCE:**\nWeek 1: Replace AHU filters + HVAC schedule optimization\nWeek 2-3: Adjust chiller & deadband settings\nMonth 2-3: Implement occupancy sensors\n\nWould you like detailed implementation plans for any specific item?`;
+}
+
+function generatePredictiveAnalysis() {
+  return `**🔮 PREDICTIVE ANALYTICS REPORT**\n*30-Day Forecast | Confidence: 87%*\n\n**⚠️ EQUIPMENT HEALTH PREDICTIONS:**\n\n**Chiller CH-01:**\n• Current Health: 94% → Predicted (30d): 92%\n• Confidence: 91%\n• Key Indicator: Condenser approach temp trending up\n• Action Required: Schedule tube cleaning in 35-40 days\n• Failure Risk: 4% (LOW) if maintenance performed\n• Failure Risk: 18% (MEDIUM) if deferred beyond 60 days\n\n**AHU-01:**\n• Current Health: 85% → Predicted (30d): 79% ⚠️\n• Confidence: 94%\n• Critical Issue: Filter differential pressure rising\n• Predicted Failure Point: 14 days without intervention\n• Impact: 12% efficiency loss + IAQ degradation\n• Urgent Action: Replace filters within 1 week\n\n**Boiler B-01:**\n• Current Health: 88% → Predicted (30d): 88%\n• Confidence: 89%\n• Status: STABLE - No concerning trends\n• Next Service: 52 days (on schedule)\n\n**📈 ENERGY CONSUMPTION FORECAST:**\n\n**Next 7 Days:**\n• Predicted Average: 1,048 kW (+2.3% vs current)\n• Peak Demand: 1,205 kW (Tuesday 2pm)\n• Off-Peak Low: 890 kW (Sunday 4am)\n• Weather Factor: +3.1% (cooling season begins)\n\n**Next 30 Days:**\n• Total Consumption: 752,000 kWh\n• Cost Projection: $90,240 ±$3,200\n• Trend: +5.8% month-over-month (seasonal)\n• Optimization Potential: -8.2% with recommended actions\n\n**🎯 PROACTIVE RECOMMENDATIONS:**\n1. Schedule AHU filter replacement THIS WEEK (prevents 14% efficiency loss)\n2. Book chiller tube cleaning for Day 35-40 (prevents $2,100 waste)\n3. Increase chilled water setpoint by 1°F next week (saves $1,200/month)\n4. Monitor hot water pump bearings weekly (early warning system)\n\n**💰 FINANCIAL IMPACT:**\n• Cost of Inaction (30d): $8,940 in preventable waste\n• Cost of Proactive Maintenance: $1,850\n• Net Savings: $7,090\n• ROI: 383%\n\nWould you like me to set up automated alerts for these predictions?`;
+}
+
+function generateROIAnalysis() {
+  return `**💰 COMPREHENSIVE ROI ANALYSIS**\n*All figures in USD | Confidence: 91%*\n\n**🏆 TOP 5 INVESTMENTS BY ROI:**\n\n**#1: HVAC Schedule Optimization (SOFTWARE)**\n• Investment: $0 (BAS programming - in-house)\n• Annual Savings: $31,000\n• Implementation: 2 days\n• Payback: IMMEDIATE\n• 5-Year NPV: $155,000\n• ROI: INFINITE ♾️\n• Risk: NONE\n• Confidence: 96%\n\n**#2: LED Lighting + Occupancy Sensors**\n• Investment: $8,500\n• Annual Savings: $19,200\n• Monthly Savings: $1,600\n• Payback: 5.3 months\n• 5-Year NPV: $88,500\n• ROI: 226% (Year 1) | 1,041% (5-Year)\n• Incentives Available: $2,100 utility rebate\n• Adjusted Payback: 4.0 months\n• Risk: LOW\n\n**#3: VFD Retrofit for Constant Speed Pumps**\n• Investment: $12,400\n• Annual Savings: $8,640\n• Energy Reduction: 30%\n• Payback: 17.2 months\n• 5-Year NPV: $31,200\n• ROI: 70% (Year 1) | 252% (5-Year)\n• Additional Benefit: Reduced wear & maintenance\n• Risk: LOW\n\n**#4: Building Automation System Upgrade**\n• Investment: $45,000\n• Annual Savings: $22,800\n• Features: Predictive analytics, demand response, AI optimization\n• Payback: 23.7 months\n• 5-Year NPV: $69,000\n• ROI: 51% (Year 1) | 153% (5-Year)\n• Risk: MEDIUM (integration complexity)\n\n**#5: Chiller Plant Optimization**\n• Investment: $18,500\n• Annual Savings: $7,400\n• Includes: Cooling tower VFD, optimization controls\n• Payback: 30.0 months\n• 5-Year NPV: $19,000\n• ROI: 40% (Year 1) | 103% (5-Year)\n• Risk: LOW\n\n**📊 PORTFOLIO ANALYSIS:**\n\n**Recommended Phase 1 (Quick Wins - 0-6 months):**\n• HVAC Scheduling ($0)\n• LED + Sensors ($8,500)\n• Filter Replacement ($450)\nTotal Investment: $8,950\nAnnual Savings: $50,200\nPortfolio Payback: 2.1 months ⚡\n\n**Phase 2 (Medium Term - 6-18 months):**\n• VFD Retrofits ($12,400)\n• Chiller Optimization ($18,500)\nTotal Investment: $30,900\nAnnual Savings: $16,040\nPortfolio Payback: 23.1 months\n\n**Phase 3 (Strategic - 18-36 months):**\n• BAS Upgrade ($45,000)\nAnnual Savings: $22,800\nPayback: 23.7 months\n\n**TOTAL PROGRAM:**\n• Total Investment: $84,850\n• Total Annual Savings: $89,040\n• Program Payback: 11.4 months\n• 5-Year Cash Flow: $360,350\n• 5-Year ROI: 425%\n• IRR: 96%\n\n**💡 FINANCING OPTIONS:**\n• Energy Performance Contract: $0 upfront\n• Utility Incentives: $12,600 available\n• Tax Deductions: 179D ($1.88/sqft = ~$24,000)\n• Net Investment: $47,650 (44% reduction)\n• Adjusted Payback: 6.4 months\n\n**🌍 ENVIRONMENTAL IMPACT:**\n• CO₂ Reduction: 394 tons/year\n• Equivalent: 86 cars off the road\n• Trees Planted Equivalent: 6,500 trees\n\nWant a detailed implementation timeline or financing analysis?`;
+}
+
+function generateScenarioAnalysis(query) {
+  if (query.includes('temperature') || query.includes('setpoint')) {
+    return `**🎯 SCENARIO ANALYSIS: Temperature Setpoint Optimization**\n*Baseline: Current 72°F cooling / 72°F heating*\n\n**SCENARIO 1: Conservative (+1°F cooling)**\n• New Setpoint: 73°F cooling\n• Energy Impact: -6.2% chiller load\n• Annual Savings: $18,600\n• Comfort Impact: Minimal (within ASHRAE 55)\n• Occupant Feedback Risk: LOW (15% may notice)\n• Implementation: Immediate\n• Confidence: 94%\n\n**SCENARIO 2: Moderate (+2°F cooling, -1°F heating)**\n• New Setpoint: 74°F cooling / 71°F heating\n• Energy Impact: -11.8% HVAC load\n• Annual Savings: $35,400\n• Comfort Impact: Noticeable but acceptable\n• Occupant Feedback Risk: MEDIUM (35% may complain)\n• Requires: Change management communication\n• Implementation: Gradual (2 weeks)\n• Confidence: 89%\n\n**SCENARIO 3: Aggressive (+3°F cooling, -2°F heating)**\n• New Setpoint: 75°F cooling / 70°F heating\n• Energy Impact: -18.4% HVAC load\n• Annual Savings: $55,200\n• Comfort Impact: Significant\n• Occupant Feedback Risk: HIGH (60% complaints expected)\n• NOT RECOMMENDED without survey\n• Confidence: 85%\n\n**🏆 RECOMMENDED STRATEGY:**\nImplement Scenario 1 immediately, monitor for 30 days.\nIf successful, gradually transition to Scenario 2.\nExpected Year 1 Savings: $27,000\n\nWant to model a different scenario?`;
+  }
+  
+  return `**🎯 SCENARIO MODELING READY**\n\nI can analyze "what-if" scenarios for:\n\n• Temperature setpoint changes\n• Operating schedule modifications\n• Equipment upgrades/replacements\n• Load reductions\n• Demand response participation\n\nExample: "What if we raised the cooling setpoint by 2 degrees?"\nExample: "What if we reduced operating hours by 10%?"\n\nWhat scenario would you like to analyze?`;
+}
+
+function generateBenchmarkAnalysis() {
+  return `**📊 INDUSTRY BENCHMARK ANALYSIS**\n*Building Type: Commercial Office | Size: ~100,000 sqft*\n\n**ENERGY PERFORMANCE:**\n\n**EUI (Energy Use Intensity):**\n• Your Building: 67.2 kBtu/sqft/year\n• Industry Median: 78.5 kBtu/sqft/year\n• Top Quartile: 58.3 kBtu/sqft/year\n• **Your Percentile: 68th** (Better than 68% of buildings)\n• Gap to Top Quartile: -13.3% (Opportunity: $28,500/year)\n\n**Chiller Efficiency:**\n• Your Performance: 0.58 kW/ton\n• Industry Average: 0.70 kW/ton\n• Best-in-Class: 0.52 kW/ton\n• **Your Percentile: 82nd** ⭐ (EXCELLENT)\n• Status: Exceeding ASHRAE 90.1-2019 by 17%\n\n**Fan Energy Efficiency:**\n• Your Performance: 3.86 W/CFM\n• Industry Average: 4.12 W/CFM\n• Best Practice: <3.50 W/CFM\n• **Your Percentile: 71st** (GOOD)\n• Improvement Path: VFD optimization\n\n**Lighting Power Density:**\n• Your Building: 0.98 W/sqft\n• ASHRAE 90.1 Limit: 1.07 W/sqft\n• Best Practice: 0.65 W/sqft\n• **Your Percentile: 64th** (ABOVE AVERAGE)\n• Opportunity: LED retrofit → Save $8,200/year\n\n**OPERATIONAL METRICS:**\n\n**Peak Demand Management:**\n• Load Factor: 86%\n• Industry Average: 72%\n• **Your Percentile: 88th** ⭐⭐ (EXCELLENT)\n• Well-optimized base load\n\n**Power Factor:**\n• Your Building: 0.96\n• Penalty Threshold: <0.90\n• Best Practice: >0.95\n• **Your Percentile: 91st** ⭐⭐ (EXCELLENT)\n\n**Maintenance Response Time:**\n• Your Average: 4.2 hours\n• Industry Average: 6.8 hours\n• Best-in-Class: 2.5 hours\n• **Your Percentile: 79th** (VERY GOOD)\n\n**COMPLIANCE STATUS:**\n\n✅ ASHRAE 90.1-2019: COMPLIANT (+12% better)\n✅ ASHRAE 62.1 (IAQ): COMPLIANT\n✅ Title 24 (if CA): WOULD COMPLY\n⭐ ENERGY STAR Score: 82/100 (Eligible for certification)\n⭐ LEED Potential: Silver (with minor improvements)\n\n**🎯 PATH TO TOP QUARTILE:**\n\nCurrent Position: 68th percentile\nTarget: 90th percentile (Top Quartile)\n\n**Required Improvements:**\n1. Lighting retrofit → +8 percentile points\n2. HVAC scheduling → +6 percentile points\n3. BAS upgrade → +5 percentile points\n4. Envelope improvements → +3 percentile points\n\n**Investment Required: $62,000**\n**Annual Savings: $47,200**\n**Payback: 15.8 months**\n\n**🏆 RECOGNITION OPPORTUNITIES:**\n• ENERGY STAR Certification: 6 months (82→75 needed)\n• LEED EB O+M Silver: 12 months\n• Local utility awards: Eligible NOW\n\nWould you like the detailed action plan to reach top quartile?`;
+}
+
+function generateTrendAnalysis() {
+  return `**📈 7-DAY TREND ANALYSIS**\n*Period: Nov 11-18, 2025*\n\n**ENERGY CONSUMPTION TRENDS:**\n\n**Overall Building:**\n• Average Daily: 18,420 kWh\n• Trend: +3.8% week-over-week\n• Peak Day: Tuesday (19,840 kWh) ⚠️\n• Low Day: Sunday (14,220 kWh)\n• Weekday Pattern: Consistent (±4%)\n• Weekend Drop: -28% (Expected: -35%) ⚠️\n• **Insight: Weekend systems not fully setback**\n\n**Chiller CH-01:**\n• Average Load: 78.2% (↑ from 76.4% last week)\n• Power Trend: +2.1% (seasonal)\n• Efficiency: STABLE at 0.58 kW/ton ✅\n• Runtime: 168 hrs/week (100% - as expected)\n• Approach Temp: Trending up +0.3°F/week ⚠️\n• **Insight: Condenser fouling beginning - clean in 30d**\n\n**AHU-01:**\n• Airflow: STABLE at 18,240 CFM\n• Fan Power Trend: +6.2% ⚠️\n• Filter ΔP: +0.12 in.wg (now 0.68) 🚨\n• **Critical: Replace filters THIS WEEK**\n• Economizer Hours: 42 hrs (↑ from 38 hrs) ✅\n• Free Cooling Savings: $504 this week ✅\n\n**Boiler B-01:**\n• Average Load: 84.1% (seasonal heating)\n• Efficiency: STABLE at 88%\n• Cycling: 18 cycles/day (Acceptable: 12-24)\n• Supply Temp: Reset working well ✅\n• Gas Consumption: +8.2% (outdoor temp driven)\n\n**DEMAND PATTERNS:**\n\n**Peak Demand Events:**\n• Tuesday 2:15 PM: 1,205 kW (New 7-day high)\n• Thursday 2:00 PM: 1,198 kW\n• Wednesday 1:45 PM: 1,187 kW\n• Pattern: Consistent afternoon peaks\n• **Opportunity: Demand response during 1-3 PM**\n\n**Base Load Analysis:**\n• Overnight Minimum: 890 kW (3-5 AM)\n• Expected Minimum: 720 kW\n• Excess Base Load: 170 kW (19% over target) ⚠️\n• Annual Cost: $178,000 for overnight loads\n• **Opportunity: $29,000/year savings potential**\n\n**COST TRENDS:**\n• This Week: $15,470 (↑ $520 from last week)\n• Daily Average: $2,210\n• Projected Month: $66,300 (On budget)\n• Year-to-Date: $723,400\n\n**🎯 KEY INSIGHTS & ACTIONS:**\n1. **URGENT:** Replace AHU filters (losing $55/day)\n2. **HIGH:** Improve weekend setback (save $29k/year)\n3. **MEDIUM:** Schedule chiller cleaning (Day 30)\n4. **LOW:** Fix BAS schedule conflicts\n\n**FORECAST:**\n• Next 7 Days: +4.2% energy (weather driven)\n• Confidence: 91%\n\nWant deeper analysis on any specific trend?`;
+}
+
+function generateMaintenancePrioritization() {
+  return `**🔧 MAINTENANCE PRIORITY MATRIX**\n*Risk-Based Prioritization | Updated: Nov 18, 2025*\n\n**🚨 CRITICAL (Priority 95-100) - Immediate Action:**\n\n**1. AHU-01 Filter Replacement (Priority: 98/100)**\n• Risk Level: HIGH\n• Failure Probability: 35% within 14 days\n• Impact: IAQ degradation + 12% efficiency loss\n• Current Condition: 89% capacity\n• Energy Waste: $55/day\n• Action: Replace within 3 days\n• Cost: $450 (filters) + 2hr labor\n• Consequence of Delay: System trip + tenant complaints\n• **SCHEDULE THIS WEEK** 🚨\n\n**2. Fire Sprinkler Backflow Test (Priority: 96/100)**\n• Risk Level: COMPLIANCE\n• Regulatory: NFPA 25 required\n• Last Test: Nov 1, 2025 (passed)\n• Next Due: Nov 1, 2026\n• Status: Current but needs scheduling\n• Action: Book annual test now (60-day lead time)\n• Cost: $650\n• Non-Compliance Fine: $5,000+\n\n**⚠️ HIGH (Priority 85-94) - Action Within 30 Days:**\n\n**3. Chiller Condenser Tube Cleaning (Priority: 92/100)**\n• Risk Level: MEDIUM-HIGH\n• Current Efficiency: 0.58 kW/ton (still good)\n• Approach Temp Trend: +0.3°F/week ⚠️\n• Predicted Degradation: 8% loss in 60 days\n• Financial Impact: $2,100/month if deferred\n• Optimal Window: Day 35-45\n• Cost: $800 + 4hr downtime\n• ROI: 2.4 months\n\n**📋 MEDIUM (Priority 70-84) - Schedule Within 90 Days:**\n\n**4. Boiler Combustion Analysis (Priority: 82/100)**\n• Risk Level: LOW-MEDIUM\n• Current Efficiency: 88% (good)\n• Last Service: Sep 15, 2025\n• Due Date: Dec 15, 2025 (28 days)\n• Action: Annual tune-up + safety check\n• Cost: $600\n• Benefit: Maintain 88% efficiency\n\n**📊 RESOURCE OPTIMIZATION:**\n\n**Next 30 Days Budget:**\n• Critical Items: $1,100\n• High Priority: $2,400\n• Total Required: $3,500\n• Available Budget: $4,200 ✅\n\n**🎯 OPTIMIZED SCHEDULE:**\n\n**This Week:**\n• Saturday AM: AHU filter replacement (2 hrs)\n\n**Week 3 (Dec 2-8):**\n• Book sprinkler backflow test\n• Schedule chiller cleaning for Day 40\n\n**Week 5 (Dec 16-22):**\n• Boiler combustion analysis\n\n**💰 FINANCIAL IMPACT:**\n\n**Proactive Maintenance (This Strategy):**\n• 90-Day Cost: $7,650\n• Prevented Failures: $12,900\n• Energy Savings: $6,200\n• Net Benefit: $11,450\n\n**Reactive Maintenance (If Deferred):**\n• Estimated Failure Costs: $20,550\n• Energy Waste: $9,100\n• Total Risk: $29,650\n\n**ROI of Proactive Strategy: 287%** 📈\n\nWould you like me to generate work orders for the critical items?`;
+}
+
+function generateEquipmentSpecificResponse(question, eq) {
+  const lowerQ = question.toLowerCase();
+  
+  if (lowerQ.includes('efficiency') || lowerQ.includes('performance')) {
+    return `**Performance Analysis for ${eq.name}:**\n\nCurrent Health: ${eq.health}%\nStatus: Operational\n\nThis equipment is performing ${eq.health >= 90 ? 'excellently' : eq.health >= 80 ? 'well' : 'adequately'} based on current metrics.\n\nFor detailed efficiency analysis, ask: "Show me waste hotspots" or "Calculate ROI for optimization"`;
+  }
+  
+  if (lowerQ.includes('maintenance') || lowerQ.includes('service')) {
+    return `**Maintenance Status for ${eq.name}:**\n\nHealth Score: ${eq.health}%\nNext Service: Upcoming\n\nFor comprehensive maintenance prioritization, ask: "Prioritize all maintenance tasks"`;
+  }
+  
+  return `Analyzing **${eq.name}**...\n\nHealth: ${eq.health}%\nType: ${eq.type.toUpperCase()}\nStatus: Operational\n\nI can provide:\n• Efficiency analysis\n• Maintenance scheduling\n• Cost optimization\n• Performance trends\n\nWhat would you like to know?`;
+}
+
+function generateDefaultResponse() {
+  return `I can help you with comprehensive building analysis!\n\n**Advanced Features:**\n\n🔍 **Energy Waste Detection** - "Show me energy waste hotspots"\n🔮 **Predictive Analytics** - "Predict equipment failures"\n💰 **ROI Analysis** - "Calculate ROI for investments"\n🎯 **Scenario Planning** - "What if we change the setpoint?"\n📊 **Benchmarking** - "How do we compare to industry?"\n📈 **Trend Analysis** - "Show me 7-day trends"\n🔧 **Maintenance Priority** - "Prioritize maintenance tasks"\n\n**Equipment Analysis:**\nClick any equipment on the map or mention it by name for detailed analysis.\n\nWhat would you like to explore?`;
+}
+
+// ==================== INITIALIZATION ====================
+
+function init() {
+  const img = document.getElementById('stadiumImg');
+  if (!img || img.naturalWidth === 0) return;
+  
+  document.querySelectorAll('.equip-btn').forEach(btn => btn.remove());
+  
+  equipment.forEach(eq => {
+    const btnWidth = eq.btnWidth ?? 5;
+    const btnHeight = eq.btnHeight ?? 5;
+    const left = eq.centerX - btnWidth / 2;
+    const top = eq.centerY - btnHeight / 2;
+    
+    const btn = document.createElement('div');
+    btn.className = 'equip-btn';
+    btn.dataset.id = eq.id;
+    btn.style.left = left + '%';
+    btn.style.top = top + '%';
+    btn.style.width = btnWidth + '%';
+    btn.style.height = btnHeight + '%';
+    btn.title = eq.name;
+    
+    if (eq.health >= 90) {
+      btn.style.borderColor = 'rgba(6, 214, 160, 0.5)';
+    } else if (eq.health >= 80) {
+      btn.style.borderColor = 'rgba(245, 158, 11, 0.5)';
+    } else {
+      btn.style.borderColor = 'rgba(239, 68, 68, 0.5)';
+    }
+    
+    const favBtn = document.createElement('button');
+    favBtn.className = 'favorite-btn' + (favorites.includes(eq.id) ? ' favorited' : '');
+    favBtn.textContent = favorites.includes(eq.id) ? '⭐' : '☆';
+    favBtn.onclick = (e) => toggleFavorite(eq.id, e);
+    btn.appendChild(favBtn);
+    
+    btn.onclick = (e) => {
+      e.stopPropagation();
+      
+      if (comparisonMode) {
+        addToComparison(eq);
+        return;
+      }
+      
+      currentEquipment = eq;
+      
+      let html = `<div class="title"><i class="fas fa-microchip"></i> ${eq.name}</div>`;
+      html += createHealthScore(eq.health);
+      
+      // NEW: Add AI Summary Button
+      html += `<button class="ai-summary-btn" onclick="showAISummary('${eq.id}')"><i class="fas fa-robot"></i> AI Summary</button>`;
+      
+      // NEW: Add Troubleshoot Button
+      html += `<button class="troubleshoot-btn" onclick="showTroubleshoot('${eq.id}')"><i class="fas fa-stethoscope"></i> Diagnose Equipment</button>`;
+      
+      // NEW: Add Predictive Failure Information
+      const failureData = calculateFailureProbability(eq.id);
+      html += `
+        <div class="failure-probability">
+          <strong>Failure Probability: ${failureData.probability.toFixed(1)}%</strong>
+          <div class="probability-bar">
+            <div class="probability-fill" style="width: ${failureData.probability}%"></div>
+          </div>
+          <small>Based on health score, runtime, and operational parameters</small>
+        </div>
+        
+        <div class="remaining-life">
+          <strong>Predicted Remaining Life: ${failureData.remainingLife.toFixed(1)}%</strong>
+          <div class="probability-bar">
+            <div class="probability-fill" style="width: ${failureData.remainingLife}%; background: linear-gradient(90deg, #06d6a0, #10b981);"></div>
+          </div>
+          <small>Estimated based on current degradation rate</small>
+        </div>
+      `;
+      
+      // NEW: Add QR Code Generator
+      html += `<button class="ai-summary-btn" onclick="showQRCode('${eq.id}')" style="background:linear-gradient(135deg, #6366f1, #4f46e5);"><i class="fas fa-qrcode"></i> Generate QR Code</button>`;
+      
+      // NEW: Add Documentation Section
+      html += createSection("Documentation & Procedures", "fa-file-alt", loadDocumentation(eq.id));
+      
+      if (eq.type === "ahu") {
+        html += createSection("Status Overview","fa-info-circle",`
+          <p style="padding:15px; text-align:center;">AHU-01 is currently operational. All fans running at optimal speeds.</p>
+          ${createSubSection("Key Parameters","fa-tachometer-alt",[["Supply Fan","ON","status-on"],["Return Fan","ON","status-on"],["Cooling Valve","58 %","status-on"]],true)}
+        `,true);
+      } else if (eq.type === "chiller") {
+        html += createSection("Chiller Status","fa-snowflake",`
+          <p style="padding:15px; text-align:center;">Chiller CH-01 operating efficiently at 78% capacity.</p>
+          ${createSubSection("Key Parameters","fa-thermometer-half",[["CHWS Temp","44.2°F","status-on"],["CHWR Temp","54.8°F","status-on"],["Compressor Power","428 kW","status-on"]],true)}
+        `,true);
+      } else if (eq.type === "boiler") {
+        html += createSection("Boiler Status","fa-fire",`
+          <p style="padding:15px; text-align:center;">Boiler B-01 active with 84% firing rate.</p>
+          ${createSubSection("Key Parameters","fa-burn",[["Burner Status","ON","status-on"],["Firing Rate","84 %","status-on"],["Supply Temp","178°F","status-on"]],true)}
+        `,true);
+      } else if (eq.type === "vav" && eq.floor) {
+        const data = vavData[eq.floor];
+        html += createSection("Airflow Control","fa-wind",createSubSection("Airflow","fa-wind",data.airflow,true),true);
+        html += createSection("Temperature Control","fa-thermometer-half",createSubSection("Temperatures","fa-thermometer-half",data.temperatures,true),true);
+      } else {
+        html += `<p style="text-align:center;padding:25px;color:#777;font-size:0.9rem;">${eq.name} data available. Click AI Analyst for detailed insights.</p>`;
+      }
+      
+      document.getElementById('content').innerHTML = html;
+      document.getElementById('panel').classList.add('open');
+      
+      if (!document.getElementById('aiChatPopup').classList.contains('open')) {
+        toggleAIChat();
+      }
+      
+      addChatMessage('bot', `Analyzing **${eq.name}**...\n\nHealth Score: ${eq.health}%\nStatus: Operational\n\nAsk me anything about this equipment's performance, efficiency, maintenance needs, or cost optimization opportunities!`);
+    };
+    
+    document.querySelector('.image-box').appendChild(btn);
+  });
+  
+  // Initialize live tooltips
+  initLiveTooltips();
+}
+
+// NEW: Show AI Summary
+function showAISummary(equipmentId) {
+  const summary = generateAISummary(equipmentId);
+  alert(summary);
+}
+
+// NEW: Show Troubleshoot Information
+function showTroubleshoot(equipmentId) {
+  const troubleshootHTML = troubleshootEquipment(equipmentId);
+  
+  // Create a modal to display troubleshooting information
+  const modal = document.createElement('div');
+  modal.style.position = 'fixed';
+  modal.style.top = '50%';
+  modal.style.left = '50%';
+  modal.style.transform = 'translate(-50%, -50%)';
+  modal.style.width = '80%';
+  modal.style.maxWidth = '600px';
+  modal.style.maxHeight = '80vh';
+  modal.style.overflowY = 'auto';
+  modal.style.background = 'white';
+  modal.style.borderRadius = '12px';
+  modal.style.padding = '20px';
+  modal.style.boxShadow = '0 10px 40px rgba(0,0,0,0.3)';
+  modal.style.zIndex = '10000';
+  
+  modal.innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+      <h3 style="margin:0; color:#667eea;">Equipment Diagnostics</h3>
+      <button onclick="this.parentElement.parentElement.remove()" style="background:transparent; border:none; font-size:20px; cursor:pointer; color:#666;">×</button>
+    </div>
+    <div>${troubleshootHTML}</div>
+  `;
+  
+  document.body.appendChild(modal);
+}
+
+// NEW: Show QR Code
+function showQRCode(equipmentId) {
+  const qrHTML = generateQRCode(equipmentId);
+  
+  // Create a modal to display QR code
+  const modal = document.createElement('div');
+  modal.style.position = 'fixed';
+  modal.style.top = '50%';
+  modal.style.left = '50%';
+  modal.style.transform = 'translate(-50%, -50%)';
+  modal.style.width = '80%';
+  modal.style.maxWidth = '400px';
+  modal.style.background = 'white';
+  modal.style.borderRadius = '12px';
+  modal.style.padding = '20px';
+  modal.style.boxShadow = '0 10px 40px rgba(0,0,0,0.3)';
+  modal.style.zIndex = '10000';
+  
+  modal.innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+      <h3 style="margin:0; color:#667eea;">QR Code</h3>
+      <button onclick="this.parentElement.parentElement.remove()" style="background:transparent; border:none; font-size:20px; cursor:pointer; color:#666;">×</button>
+    </div>
+    <div>${qrHTML}</div>
+  `;
+  
+  document.body.appendChild(modal);
+}
+
+function closePanel() {
+  document.getElementById('panel').classList.remove('open');
+}
+
+// Event listeners
+document.addEventListener('click', (e) => {
+  if (!document.getElementById('panel').contains(e.target) && !e.target.classList.contains('equip-btn')) {
+    closePanel();
+  }
+});
+
+window.addEventListener('resize', () => setTimeout(init, 100));
+window.addEventListener('load', () => {
+  const img = document.getElementById('stadiumImg');
+  if (img.complete && img.naturalWidth > 0) {
+    init();
+  } else {
+    img.onload = () => {
+      init();
+    };
+  }
+});
+</script>
+</body>
+</html>
